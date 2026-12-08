@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PLANTILLA ICONO C+L (fondo cuadrado)
+     Para cambiar la imagen: reemplaza el href de <image id="foto"> por la ruta de tu archivo
+     o por una imagen embebida (data:image/png;base64,...).
+     El fondo es cuadrado a sangre: el celular le aplica las esquinas redondeadas.
+     Si lo quieres redondeado tu mismo, agrega rx="44" al <rect> del fondo. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 200 200" role="img" aria-label="Icono C y L">
+  <defs>
+    <clipPath id="marco"><circle cx="100" cy="100" r="80.5"/></clipPath>
+  </defs>
+  <rect width="200" height="200" fill="#F4F1EA"/>
+  <g transform="translate(100 100) scale(0.86) translate(-100 -100)">
+    <circle cx="100" cy="100" r="80.5" fill="#DAD5C8"/>
+    <g id="figura" transform="translate(100 100) scale(4.6) translate(-12 -12)" fill="none" stroke="#185FA5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h1"/><path d="M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2"/><path d="M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1"/><path d="M9 12h6"/><path d="M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1"/><path d="M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2"/><path d="M22 12h-1"/></g>
+    <path d="M181.1 121.7 A84 84 0 1 0 121.7 181.1" fill="none" stroke="#14213D" stroke-width="7" stroke-linecap="round"/>
+    <rect x="136.4" y="136.4" width="46" height="46" rx="10" fill="#E8A33D" stroke="#F4F1EA" stroke-width="4"/>
+    <path d="M150 148 V170 H168" fill="none" stroke="#14213D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
