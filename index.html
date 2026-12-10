@@ -98,11 +98,11 @@ var TD=hoy();
 
 /* ---------- datos y guardado (doble copia) ---------- */
 var KEY="rutina_v2",OLD="rutina_v1";
-function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],tm:{},asg:{},runs:[],plan:null,ov:{}}}
+function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],tm:{},asg:{},runs:[],plan:null,ov:{},wk:{}}}
 function norm(o){var f=fresh();if(!o||typeof o!=="object")return f;for(var k in f)if(o[k]===undefined)o[k]=f[k];for(var k2 in f.per)if(o.per[k2]===undefined)o.per[k2]=f.per[k2];if(!ACTS.includes(o.act))o.act="General";return o}
 function migrate(o){var s=fresh();s.log=o.log||{};s.gday=o.gday||{};s.tm=o.tm||{};s.w=o.w||{};s.nn=o.nn||{};s.real=o.real||[];var t=hoy();for(var n in s.w){var k=num(s.w[n]);if(!isNaN(k))s.kh[n]=[[t,k]]}s.ts=o.ts||1;return s}
 function isEmpty(o){return !Object.keys(o.log).length&&!o.real.length&&!Object.keys(o.w).length}
-var S=fresh(),U={scr:"menu",g:null,gDay:null,open:{},hid:0,msg:"",err:"",edit:0,draft:null,sel:{},lst:0,ed:null,cdel:null,dmsg:"",det:null,ccdel:null,an:1,pop:null,dir:"",T:null,sr:{},srDay:null,lostOk:0,rst:null,ee:null,eer:"",og:{},sp:""};
+var S=fresh(),U={scr:"menu",g:null,gDay:null,open:{},hid:0,msg:"",err:"",edit:0,draft:null,sel:{},lst:0,ed:null,cdel:null,dmsg:"",det:null,ccdel:null,an:1,pop:null,dir:"",T:null,sr:{},srDay:null,lostOk:0,rst:null,we:0,wer:"",ee:null,eer:"",og:{},sp:""};
 try{var raw=localStorage.getItem(KEY);if(raw)S=norm(JSON.parse(raw));else{var o=localStorage.getItem(OLD);if(o){S=migrate(JSON.parse(o));U.msg="Datos de la versión anterior recuperados."}}}catch(e){}
 var DB=null;
 function idb(){return new Promise(function(res){try{var r=indexedDB.open("mi-rutina",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){res(null)}}catch(e){res(null)}})}
@@ -135,7 +135,24 @@ function isD(n){return (S.log[TD]||[]).indexOf(n)>=0}
 function tog(i){var n=NM[i],a=S.log[TD]||[],k=a.indexOf(n);if(k>=0)a.splice(k,1);else{if(wk(n)>=3){draw();return}a.push(n);S.gday[TD]=U.g;U.pop=n}if(a.length)S.log[TD]=a;else{delete S.log[TD];delete S.gday[TD]}save();U.dir="";draw();U.pop=null}
 function lastW(){var l=last();return l?l[1]:90}
 function kc(n){var e=CAT[n],r=String(e.r),ns=+e.s||0,t=+e.t||0,w;if(/seg/.test(r))w=parseFloat(r)||30;else{w=Math.max(20,(parseFloat(r)||10)*3)}if(/lado|pierna/.test(r))w*=2;return Math.round(2*lastW()*(ns*(w+t))/3600)}
-function kcDay(){var a=S.log[TD]||[],t=0;a.forEach(function(n){if(CAT[n])t+=kc(n)});return t}
+function kcDay(){var a=S.log[TD]||[],t=0;a.forEach(function(n){if(CAT[n])t+=kc(n)});if(S.wk[TD])t+=wkKcal(S.wk[TD]);return t}
+function wkKcal(o){var m=num(o.m),v=num(o.v),g=num(o.i);if(isNaN(m)||isNaN(v)||isNaN(g))return 0;var sp=v*1000/60,net=0.1*sp+1.8*sp*(g/100);return Math.round(net*lastW()/1000*5*m*0.85)}
+function wkLast(){var k=Object.keys(S.wk).sort();return k.length?S.wk[k[k.length-1]]:null}
+function wkOn(){U.we=1;U.wer="";U.dir="";draw()}
+function wkCancel(){U.we=0;U.wer="";U.dir="";draw()}
+function wkDel(){delete S.wk[TD];save();U.we=0;U.dir="";draw()}
+function wkSave(){var m=num(document.getElementById("wm").value),v=num(document.getElementById("wv").value),g=num(document.getElementById("wi").value);
+if(!(m>=1&&m<=180)){U.wer="Los minutos deben estar entre 1 y 180.";U.dir="";draw();return}
+if(!(v>=3&&v<=6)){U.wer="La fórmula solo es confiable entre 3 y 6 km/h.";U.dir="";draw();return}
+if(!(g>=0&&g<=15)){U.wer="La inclinación debe estar entre 0 y 15.";U.dir="";draw();return}
+S.wk[TD]={m:m,v:v,i:g};save();U.we=0;U.wer="";U.dir="";draw()}
+function wkCard(){var w=S.wk[TD],h='<div style="font-size:18px;font-weight:500;margin:12px 0 4px;">Caminata inclinada</div><div style="border:1px solid var(--border-strong);border-radius:8px;padding:10px;">';
+if(U.we){var d=w||wkLast()||{};h+='<div style="display:flex;gap:8px;"><div style="flex:1;"><label class="fl" for="wm">Minutos</label><input id="wm" type="text" inputmode="decimal" value="'+esc(d.m==null?"":nm(d.m))+'" style="width:100%;"></div><div style="flex:1;"><label class="fl" for="wv">Velocidad (km/h)</label><input id="wv" type="text" inputmode="decimal" value="'+esc(d.v==null?"":nm(d.v))+'" style="width:100%;"></div><div style="flex:1;"><label class="fl" for="wi">Inclinación (%)</label><input id="wi" type="text" inputmode="decimal" value="'+esc(d.i==null?"":nm(d.i))+'" style="width:100%;"></div></div>';
+if(U.wer)h+='<div style="font-size:12px;color:var(--text-danger);margin-top:6px;">'+esc(U.wer)+'</div>';
+h+='<div style="display:flex;gap:6px;margin-top:8px;"><button onclick="wkSave()" class="on" style="flex:2;height:34px;font-weight:500;">Guardar</button><button onclick="wkCancel()" style="flex:1;height:34px;">Cancelar</button></div>'}
+else if(w){h+='<div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;"><div style="font-weight:500;">'+nm(w.m)+' min · '+nm(w.v)+' km/h · '+nm(w.i)+'%</div><div style="font-size:12px;color:var(--text-secondary);">≈ '+wkKcal(w)+' kcal (estimación baja)</div></div><button onclick="wkOn()" style="height:32px;padding:0 10px;">Editar</button><button onclick="wkDel()" aria-label="Quitar caminata" style="height:32px;padding:0 10px;">Quitar</button></div>'}
+else h+='<div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;font-size:13px;color:var(--text-muted);">Aún no registras la caminata de hoy.</div><button onclick="wkOn()" style="height:32px;padding:0 10px;">Registrar</button></div>';
+return h+'</div>'}
 function eeOn(i){var n=NM[i];U.ee=U.ee===n?null:n;U.eer="";U.dir="";draw()}
 function eeCancel(){U.ee=null;U.eer="";U.dir="";draw()}
 function eeSave(i){var n=NM[i],e=CAT[n],v=document.getElementById("ek"),se=document.getElementById("es"),re=document.getElementById("er2"),ns=parseInt(se.value,10),rr=re.value.trim(),kv=v?v.value.trim():null;
@@ -145,7 +162,7 @@ if(kv&&isNaN(num(kv))){U.eer="El peso debe ser un número, por ejemplo 12,5.";U.
 S.ov[n]={s:ns,r:rr};if(kv!==null){S.w[n]=kv;var k=num(kv);if(!isNaN(k)){var h=(S.kh[n]||[]).filter(function(x){return x[0]!=TD});h.push([TD,k]);S.kh[n]=h}}
 save();U.ee=null;U.eer="";U.dir="";draw()}
 function eePanel(n,i){var e=CAT[n],h='<div style="padding:8px;margin:2px 0 4px;border:1px solid var(--ac);border-radius:8px;"><div style="display:flex;gap:8px;align-items:flex-end;">';
-if(e.w)h+='<div style="flex:1;"><label class="fl" for="ek">Peso (kg)</label><input id="ek" type="text" inputmode="decimal" value="'+esc(S.w[n]||"")+'" style="width:100%;"></div>';
+h+='<div style="flex:1;"><label class="fl" for="ek">Peso (kg, 0 = sin peso)</label><input id="ek" type="text" inputmode="decimal" value="'+esc(S.w[n]||"")+'" style="width:100%;"></div>';
 h+='<div style="flex:1;"><label class="fl" for="es">Series</label><input id="es" type="text" inputmode="numeric" value="'+esc(e.s)+'" style="width:100%;"></div><div style="flex:1;"><label class="fl" for="er2">Repeticiones</label><input id="er2" type="text" maxlength="14" value="'+esc(e.r)+'" style="width:100%;"></div></div>';
 if(U.eer)h+='<div style="font-size:12px;color:var(--text-danger);margin-top:6px;">'+esc(U.eer)+'</div>';
 return h+'<div style="display:flex;gap:6px;margin-top:8px;"><button onclick="eeSave('+i+')" class="on" style="flex:2;height:34px;font-weight:500;">Guardar</button><button onclick="eeCancel()" style="flex:1;height:34px;">Cancelar</button></div></div>'}
@@ -399,7 +416,7 @@ function row(n){var i=NM.indexOf(n),e=CAT[n],c=wk(n),ck=isD(n),bl=c>=3&&!ck,tx=e
 h+='<div class="rw" style="'+(U.sp&&(SPT[n]||"").indexOf(U.sp)<0?'opacity:.3;':'')+(ck?'background:var(--bg-success);':act?'background:var(--bg-neutral);':'')+'"><input type="checkbox" '+(ck?'checked ':'')+(bl?'disabled ':'')+'onchange="tog('+i+')" aria-label="Hecho: '+esc(n)+'" class="'+(U.pop==n?'pop':'')+'" style="width:20px;height:20px;margin:0;accent-color:var(--ac);">';
 h+='<button class="nmb" onclick="U.det='+i+';go(\'det\')" style="'+(ck?'text-decoration:line-through;':'')+'">'+esc(n)+'</button>';
 h+='<div style="display:flex;flex-direction:column;gap:3px;"><button class="dsc" onclick="startT('+i+')" aria-label="Iniciar descanso de '+e.t+' segundos" style="font-size:12px;">'+I("clock-play")+esc(tx)+(sr?' <span style="font-size:11px;color:var(--text-muted);">'+sr+'/'+e.s+'</span>':'')+'</button><div style="display:flex;gap:6px;align-items:center;height:26px;font-size:12px;">';
-h+=e.w?'<span style="color:'+(S.w[n]?'var(--text-primary)':'var(--text-muted)')+';">'+(S.w[n]?esc(S.w[n])+' kg':'— kg')+'</span>':'<span style="color:var(--text-muted);">Peso corporal</span>';
+var wv=S.w[n],hv=wv!==undefined&&wv!=="";h+='<span style="color:'+(hv?'var(--text-primary)':'var(--text-muted)')+';">'+(hv?(num(wv)===0?'Sin peso':esc(wv)+' kg'):(e.w?'— kg':'Peso corporal'))+'</span>';
 if(bl)h+='<span style="font-size:11px;border-radius:8px;padding:1px 6px;background:var(--bg-danger);color:var(--text-danger);">3/3</span>';
 h+='</div></div>';
 h+='<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><div style="display:flex;gap:4px;"><button onclick="pl('+i+')" aria-label="Instrucciones" class="'+(S.nn[n]?'on':'')+'" style="width:26px;height:26px;padding:0;font-size:16px;line-height:1;">'+(U.open[n]?'−':'+')+'</button><button onclick="eeOn('+i+')" aria-label="Editar '+esc(n)+'" class="'+(U.ee===n?'on':'')+'" style="width:24px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;">'+I("pencil")+'</button></div><div style="display:flex;gap:2px;align-items:center;height:12px;">'+spd(n).map(spm).join("")+'</div></div></div>';
@@ -476,11 +493,12 @@ if(hidN.length)h+='<button onclick="U.hid=!U.hid;U.dir=\'\';draw()" style="all:u
 h+='<div style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;">'+SPL.map(function(x){return '<button onclick="spf(\''+x[0]+'\')" aria-pressed="'+(U.sp===x[0])+'" style="height:28px;padding:0 9px;font-size:12px;border-radius:14px;display:flex;align-items:center;gap:4px;'+(U.sp===x[0]?'outline:2px solid '+x[2]+';':'')+'">'+spm(x)+x[1]+'</button>'}).join('')+'</div>'+(U.sp?'':'<div style="font-size:11px;color:var(--text-muted);margin:-2px 0 4px;">Los puntos muestran para qué deporte sirve cada ejercicio. Toca un deporte para resaltarlo.</div>');
 h+='<div style="border-top:1px solid var(--border-strong);">';r.forEach(function(n){h+=row(n)});if(!r.length)h+='<div style="padding:8px 2px;color:var(--text-muted);">Nada pendiente en este grupo.</div>';h+='</div>';
 if(r.length&&dn==r.length)h+='<div class="pop" style="margin-top:8px;padding:8px;border-radius:8px;background:var(--bg-success);color:var(--text-success);text-align:center;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;">'+I("trophy")+' Rutina completa</div>';
+h+=wkCard();
 h+='<div style="font-size:18px;font-weight:500;margin:12px 0 4px;">Opcionales</div>';
 var od=allO.filter(isD);
 if(od.length)h+='<div style="font-size:14px;font-weight:500;margin:6px 0 2px;color:var(--text-success);">Opcionales realizados ('+od.length+')</div><div style="border-top:1px solid var(--border-strong);">'+od.map(row).join("")+'</div>';
 OCY.forEach(function(q){var l=allO.filter(function(n){return ef(n).g==q&&!isD(n)}),op=!!U.og[q];h+='<button onclick="og(\''+q+'\')" aria-expanded="'+op+'" style="width:100%;display:flex;align-items:center;gap:8px;height:38px;margin-top:6px;padding:0 10px;text-align:left;"><span style="flex:1;font-weight:500;">'+q+'</span><span style="font-size:12px;color:var(--text-secondary);">'+l.length+' disponibles</span><span style="font-size:18px;width:16px;text-align:center;">'+(op?'−':'+')+'</span></button>'+(op?'<div style="border-top:1px solid var(--border-strong);">'+l.map(row).join("")+(l.length?'':'<div style="padding:8px 2px;color:var(--text-muted);">Hiciste todos los de este grupo.</div>')+'</div>':'')});
-if((S.log[TD]||[]).length)h+='<div style="margin-top:12px;padding:10px;border:1px solid var(--border-strong);border-radius:8px;"><div style="font-weight:500;">Kilocalorías estimadas hoy: ≈ '+kcDay()+' kcal</div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Suma de los ejercicios que marcaste (rutina y opcionales). Es una estimación baja, solo de fuerza: calcula 3 METs menos el reposo, con tu último peso ('+nm(lastW())+' kg). No incluye la caminata inclinada ni el trote.</div></div>';
+if((S.log[TD]||[]).length||S.wk[TD])h+='<div style="margin-top:12px;padding:10px;border:1px solid var(--border-strong);border-radius:8px;"><div style="font-weight:500;">Kilocalorías estimadas hoy: ≈ '+kcDay()+' kcal</div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Suma de los ejercicios que marcaste (rutina y opcionales) y la caminata. Estimación baja, con tu último peso ('+nm(lastW())+' kg). No incluye el trote.</div></div>';
 if(U.msg)h+='<div style="font-size:12px;color:var(--text-success);margin-top:8px;">'+U.msg+'</div>';
 return h}
 function draw(){TD=hoy();B0=base();applyOv();TM={};document.title=S.app;var a=document.getElementById("a"),s=U.scr;a.innerHTML=s=="datos"?vDatos():s=="act"?vAct():s=="peso"?vPeso():s=="rut"?vRut():s=="det"?vDet():s=="trote"?vTrote():s=="cal"?vCal():vMenu();if(s=="trote"){var qd=document.getElementById("qd");if(qd)qGym(qd.value)}
