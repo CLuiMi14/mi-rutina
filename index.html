@@ -98,7 +98,7 @@ var TD=hoy();
 
 /* ---------- datos y guardado (doble copia) ---------- */
 var KEY="rutina_v2",OLD="rutina_v1";
-function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],tm:{},asg:{},runs:[],plan:null,ov:{},wk:{}}}
+function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],tm:{},asg:{},runs:[],plan:null,ov:{},wk:{},snap:{}}}
 function norm(o){var f=fresh();if(!o||typeof o!=="object")return f;for(var k in f)if(o[k]===undefined)o[k]=f[k];for(var k2 in f.per)if(o.per[k2]===undefined)o.per[k2]=f.per[k2];if(!ACTS.includes(o.act))o.act="General";return o}
 function migrate(o){var s=fresh();s.log=o.log||{};s.gday=o.gday||{};s.tm=o.tm||{};s.w=o.w||{};s.nn=o.nn||{};s.real=o.real||[];var t=hoy();for(var n in s.w){var k=num(s.w[n]);if(!isNaN(k))s.kh[n]=[[t,k]]}s.ts=o.ts||1;return s}
 function isEmpty(o){return !Object.keys(o.log).length&&!o.real.length&&!Object.keys(o.w).length}
@@ -132,7 +132,7 @@ function wk(n){var c=0;for(var d=mon(TD);d<=TD;d=ad(d,1))if((S.log[d]||[]).index
 function lastG(){var b=null;for(var d in S.gday)if(d<TD&&(b==null||d>b))b=d;return b?S.gday[b]:"Torso B"}
 function sug(){return CY[(CY.indexOf(lastG())+1)%3]}
 function isD(n){return (S.log[TD]||[]).indexOf(n)>=0}
-function tog(i){var n=NM[i],a=S.log[TD]||[],k=a.indexOf(n);if(k>=0)a.splice(k,1);else{if(wk(n)>=3){draw();return}a.push(n);S.gday[TD]=U.g;U.pop=n}if(a.length)S.log[TD]=a;else{delete S.log[TD];delete S.gday[TD]}save();U.dir="";draw();U.pop=null}
+function tog(i){var n=NM[i],a=S.log[TD]||[],k=a.indexOf(n);if(k>=0)a.splice(k,1);else{if(wk(n)>=3){draw();return}a.push(n);S.gday[TD]=U.g;U.pop=n}if(a.length)S.log[TD]=a;else{delete S.log[TD];delete S.gday[TD]}snapUpdate(TD);save();U.dir="";draw();U.pop=null}
 function lastW(){var l=last();return l?l[1]:90}
 function kc(n){var e=CAT[n],r=String(e.r),ns=+e.s||0,t=+e.t||0,w;if(/seg/.test(r))w=parseFloat(r)||30;else{w=Math.max(20,(parseFloat(r)||10)*3)}if(/lado|pierna/.test(r))w*=2;return Math.round(4*lastW()*(ns*w)/3600)}
 function kcDay(){var a=S.log[TD]||[],t=0;a.forEach(function(n){if(CAT[n])t+=kc(n)});if(S.wk[TD])t+=wkKcal(S.wk[TD]);return t}
@@ -140,12 +140,12 @@ function wkKcal(o){var m=num(o.m),v=num(o.v),g=num(o.i);if(isNaN(m)||isNaN(v)||i
 function wkLast(){var k=Object.keys(S.wk).sort();return k.length?S.wk[k[k.length-1]]:null}
 function wkOn(){U.we=1;U.wer="";U.dir="";draw()}
 function wkCancel(){U.we=0;U.wer="";U.dir="";draw()}
-function wkDel(){delete S.wk[TD];save();U.we=0;U.dir="";draw()}
+function wkDel(){delete S.wk[TD];snapUpdate(TD);save();U.we=0;U.dir="";draw()}
 function wkSave(){var m=num(document.getElementById("wm").value),v=num(document.getElementById("wv").value),g=num(document.getElementById("wi").value);
 if(!(m>=1&&m<=180)){U.wer="Los minutos deben estar entre 1 y 180.";U.dir="";draw();return}
 if(!(v>=3&&v<=6)){U.wer="La fórmula solo es confiable entre 3 y 6 km/h.";U.dir="";draw();return}
 if(!(g>=0&&g<=15)){U.wer="La inclinación debe estar entre 0 y 15.";U.dir="";draw();return}
-S.wk[TD]={m:m,v:v,i:g};save();U.we=0;U.wer="";U.dir="";draw()}
+S.wk[TD]={m:m,v:v,i:g};snapUpdate(TD);save();U.we=0;U.wer="";U.dir="";draw()}
 function wkCard(){var w=S.wk[TD],h='<div style="font-size:18px;font-weight:500;margin:12px 0 4px;">Caminata inclinada</div><div style="border:1px solid var(--border-strong);border-radius:8px;padding:10px;">';
 if(U.we){var d=w||wkLast()||{};h+='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;"><div><label class="fl" for="wm" style="white-space:nowrap;">Minutos</label><input id="wm" type="text" inputmode="decimal" value="'+esc(d.m==null?"":nm(d.m))+'" style="width:100%;"></div><div><label class="fl" for="wv" style="white-space:nowrap;">Vel. (km/h)</label><input id="wv" type="text" inputmode="decimal" value="'+esc(d.v==null?"":nm(d.v))+'" style="width:100%;"></div><div><label class="fl" for="wi" style="white-space:nowrap;">Inclinación (%)</label><input id="wi" type="text" inputmode="decimal" value="'+esc(d.i==null?"":nm(d.i))+'" style="width:100%;"></div></div>';
 if(U.wer)h+='<div style="font-size:12px;color:var(--text-danger);margin-top:6px;">'+esc(U.wer)+'</div>';
@@ -153,6 +153,9 @@ h+='<div style="display:flex;gap:6px;margin-top:8px;"><button onclick="wkSave()"
 else if(w){h+='<div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;"><div style="font-weight:500;">'+nm(w.m)+' min · '+nm(w.v)+' km/h · '+nm(w.i)+'%</div><div style="font-size:12px;color:var(--text-secondary);">≈ '+wkKcal(w)+' kcal (estimación baja)</div></div><button onclick="wkOn()" style="height:32px;padding:0 10px;">Editar</button><button onclick="wkDel()" aria-label="Quitar caminata" style="height:32px;padding:0 10px;">Quitar</button></div>'}
 else h+='<div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;font-size:13px;color:var(--text-muted);">Aún no registras la caminata de hoy.</div><button onclick="wkOn()" style="height:32px;padding:0 10px;">Registrar</button></div>';
 return h+'</div>'}
+function runKc(r){return r.kc!=null?r.kc:Math.round(0.9*lastW()*r.km)}
+function snapUpdate(d){var a=S.log[d]||[],w=S.wk[d]||null;if(!a.length&&!w){delete S.snap[d];return}var ex=a.filter(function(n){return CAT[n]}).map(function(n){var hv=S.w[n];return [n,CAT[n].s,CAT[n].r,hv==null?"":hv]}),kf=0;a.forEach(function(n){if(CAT[n])kf+=kc(n)});var kw=w?wkKcal(w):0;S.snap[d]={ex:ex,wk:w,kf:kf,kw:kw,k:kf+kw,kg:lastW()}}
+function dayKcal(d){var sn=S.snap[d];if(sn)return sn;var a=S.log[d]||[],kf=0;a.forEach(function(n){if(CAT[n])kf+=kc(n)});var w=S.wk[d]||null,kw=w?wkKcal(w):0;return {ex:a.filter(function(n){return CAT[n]}).map(function(n){return [n,CAT[n].s,CAT[n].r,S.w[n]==null?"":S.w[n]]}),wk:w,kf:kf,kw:kw,k:kf+kw,kg:lastW(),est:1}}
 function eeOn(i){var n=NM[i];U.ee=U.ee===n?null:n;U.eer="";U.dir="";draw()}
 function eeCancel(){U.ee=null;U.eer="";U.dir="";draw()}
 function eeSave(i){var n=NM[i],e=CAT[n],v=document.getElementById("ek"),se=document.getElementById("es"),re=document.getElementById("er2"),ns=parseInt(se.value,10),rr=re.value.trim(),kv=v?v.value.trim():null;
@@ -160,7 +163,7 @@ if(!(ns>=1&&ns<=10)){U.eer="Las series deben ser un número entre 1 y 10.";U.dir
 if(!rr||rr.length>14){U.eer="Escribe las repeticiones (máx. 14 caracteres), por ejemplo 10-12.";U.dir="";draw();return}
 if(kv&&isNaN(num(kv))){U.eer="El peso debe ser un número, por ejemplo 12,5.";U.dir="";draw();return}
 S.ov[n]={s:ns,r:rr};if(kv!==null){S.w[n]=kv;var k=num(kv);if(!isNaN(k)){var h=(S.kh[n]||[]).filter(function(x){return x[0]!=TD});h.push([TD,k]);S.kh[n]=h}}
-save();U.ee=null;U.eer="";U.dir="";draw()}
+snapUpdate(TD);save();U.ee=null;U.eer="";U.dir="";draw()}
 function eePanel(n,i){var e=CAT[n],h='<div style="padding:8px;margin:2px 0 4px;border:1px solid var(--ac);border-radius:8px;"><div style="display:flex;gap:8px;align-items:flex-end;">';
 h+='<div style="flex:1;"><label class="fl" for="ek">Peso (kg, 0 = sin peso)</label><input id="ek" type="text" inputmode="decimal" value="'+esc(S.w[n]||"")+'" style="width:100%;"></div>';
 h+='<div style="flex:1;"><label class="fl" for="es">Series</label><input id="es" type="text" inputmode="numeric" value="'+esc(e.s)+'" style="width:100%;"></div><div style="flex:1;"><label class="fl" for="er2">Repeticiones</label><input id="er2" type="text" maxlength="14" value="'+esc(e.r)+'" style="width:100%;"></div></div>';
@@ -311,7 +314,7 @@ function qTipo(){var b=document.getElementById('qi2'),w=tW(document.getElementBy
 function qErr(t){var e=document.getElementById("qx");if(e)e.textContent=t}
 function qSave(){var v=function(id){return document.getElementById(id).value},d=v("qd"),k=v("qt"),km=num(v("qk")),s=parseT(v("qs")),e=+v("qe"),dt=+v("qa"),dr=+v("qr");
  if(!d)return qErr("Falta la fecha");if(isNaN(km)||km<=0||km>60)return qErr("Ingresa los km (ej. 3,2)");if(!s||s<60||s>36000)return qErr("Ingresa el tiempo (ej. 25:30 o 25)");if(!e)return qErr("Elige el esfuerzo de 1 a 10");
- TM={};var r={id:U.qe||Date.now(),d:d,t:k,km:r1(km),s:s,esf:e,dt:dt,dr:dr,g:S.gday[d]||""};if(k=="I"&&document.getElementById("qc")){var rc=v("qc"),rn=+v("qn"),rp=v("qp").trim();if(rn&&rc==="")return qErr("Indica cuántos rápidos completaste");if(rn&&rc!==""){r.rc=+rc;r.rn=rn;if(r.rc>r.rn)return qErr("Completaste más rápidos de los planeados")}if(rp)r.rp=rp}
+ TM={};var r={id:U.qe||Date.now(),d:d,t:k,km:r1(km),s:s,esf:e,dt:dt,dr:dr,g:S.gday[d]||"",kc:Math.round(0.9*lastW()*r1(km))};if(k=="I"&&document.getElementById("qc")){var rc=v("qc"),rn=+v("qn"),rp=v("qp").trim();if(rn&&rc==="")return qErr("Indica cuántos rápidos completaste");if(rn&&rc!==""){r.rc=+rc;r.rn=rn;if(r.rc>r.rn)return qErr("Completaste más rápidos de los planeados")}if(rp)r.rp=rp}
  var old=U.qe?S.runs.filter(function(x){return x.id==U.qe})[0]:null;S.runs=S.runs.filter(function(x){return x.id!=r.id});TM={};
  r.kp=(old&&old.d==d&&old.t==k)?old.kp:kpFor(d,k);S.runs.push(r);S.runs.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id});TM={};
  U.qe=null;U.qd=null;save();U.msg="Corrida guardada: "+nm(r.km)+" km en "+fmtS(s)+" ("+pace(r)+").";U.dir="";draw()}
@@ -366,7 +369,7 @@ function vTrote(){var h=hdr("Trote"),c=TC(),w=tW(TD),N=tNW(),tp=todayPlan(TD);
  h+='<div id="qg" style="font-size:12px;color:var(--text-secondary);margin-top:6px;"></div><div style="display:flex;gap:6px;margin-top:8px;"><button onclick="qSave()" class="on" style="flex:2;height:36px;font-weight:500;">'+(ed?'Guardar cambios':'Guardar corrida')+'</button>'+(ed?'<button onclick="U.qe=null;U.dir=\'\';draw()" style="flex:1;height:36px;">Cancelar</button>':'')+'</div><div id="qx" style="font-size:12px;color:var(--text-danger);margin-top:4px;"></div>';
  /* historial */
  var rs=S.runs.slice().reverse(),sh=U.qall?rs:rs.slice(0,8);h+='<div class="sec">Corridas ('+S.runs.length+')</div><div style="border-top:1px solid var(--border-strong);">';
- sh.forEach(function(r){h+='<div class="li" style="align-items:flex-start;"><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:500;">'+DIAS[dow(r.d)].slice(0,3)+' '+lbl(r.d)+' · '+TIPOS[r.t]+' · '+nm(r.km)+' km</div><div style="font-size:12px;color:var(--text-secondary);">'+fmtS(r.s)+' ('+pace(r)+')'+(r.rn?' · rápidos '+r.rc+'/'+r.rn+(r.rp?' a '+esc(r.rp):''):'')+' · esf. '+r.esf+' · tobillo '+r.dt+' · rodilla '+r.dr+(S.gday[r.d]?' · '+esc(S.gday[r.d]):'')+'</div></div><button onclick="qEdit('+r.id+')" aria-label="Editar" style="width:32px;height:28px;padding:0;">'+I("pencil")+'</button>'+(U.qdel===r.id?'<button onclick="qDel('+r.id+')" style="height:28px;padding:0 8px;color:var(--text-danger);">¿Borrar?</button>':'<button onclick="qDel('+r.id+')" aria-label="Eliminar" style="width:30px;height:28px;padding:0;">'+I("trash")+'</button>')+'</div>'});
+ sh.forEach(function(r){h+='<div class="li" style="align-items:flex-start;"><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:500;">'+DIAS[dow(r.d)].slice(0,3)+' '+lbl(r.d)+' · '+TIPOS[r.t]+' · '+nm(r.km)+' km · ≈ '+runKc(r)+' kcal</div><div style="font-size:12px;color:var(--text-secondary);">'+fmtS(r.s)+' ('+pace(r)+')'+(r.rn?' · rápidos '+r.rc+'/'+r.rn+(r.rp?' a '+esc(r.rp):''):'')+' · esf. '+r.esf+' · tobillo '+r.dt+' · rodilla '+r.dr+(S.gday[r.d]?' · '+esc(S.gday[r.d]):'')+'</div></div><button onclick="qEdit('+r.id+')" aria-label="Editar" style="width:32px;height:28px;padding:0;">'+I("pencil")+'</button>'+(U.qdel===r.id?'<button onclick="qDel('+r.id+')" style="height:28px;padding:0 8px;color:var(--text-danger);">¿Borrar?</button>':'<button onclick="qDel('+r.id+')" aria-label="Eliminar" style="width:30px;height:28px;padding:0;">'+I("trash")+'</button>')+'</div>'});
  if(!rs.length)h+='<div style="padding:8px 2px;color:var(--text-muted);">Aún no registras corridas.</div>';
  if(rs.length>8)h+='<button onclick="U.qall=!U.qall;U.dir=\'\';draw()" style="all:unset;cursor:pointer;font-size:12px;color:var(--ac);margin-top:6px;display:block;">'+(U.qall?'Ver menos':'Ver todas')+'</button>';h+='</div>';
  /* plan completo */
@@ -397,9 +400,11 @@ function vCal(){if(!U.cm)U.cm=TD.slice(0,7);var y=+U.cm.slice(0,4),m=+U.cm.slice
  h+='</div><div style="font-size:12px;color:var(--text-secondary);margin-top:8px;">Este mes: '+nG+' días de gimnasio'+(nG?' ('+CY.filter(function(g){return cnt[g]}).map(function(g){return GA[g]+' '+cnt[g]}).join(", ")+')':'')+' · '+nR+' corridas'+(nR?', '+nm(r1(kR))+' km':'')+'</div>';
  if(sel){var g2=S.gday[sel],rs2=S.runs.filter(function(r){return r.d==sel}),tm=S.tm[sel],n=(S.log[sel]||[]).length;
   h+='<div class="sec">'+DIAS[dow(sel)]+' '+lbly(sel)+'</div><div style="border-top:1px solid var(--border-strong);">';
-  if(g2)h+='<div class="li"><span style="color:'+GC[g2]+';display:flex;">'+I("barbell")+'</span><span style="flex:1;">'+esc(g2)+' · '+n+' ejercicio'+(n==1?'':'s')+(tm&&tm.st&&tm.en?' · '+tm.st+'–'+tm.en:'')+'</span></div>';
-  rs2.forEach(function(r){h+='<div class="li"><span style="color:'+RC+';display:flex;">'+I("stopwatch")+'</span><span style="flex:1;">'+TIPOS[r.t]+' · '+nm(r.km)+' km · '+fmtS(r.s)+' ('+pace(r)+')<br><span style="font-size:12px;color:var(--text-secondary);">'+(r.rn?'rápidos '+r.rc+'/'+r.rn+(r.rp?' a '+esc(r.rp):'')+' · ':'')+'esfuerzo '+r.esf+' · tobillo '+r.dt+' · rodilla '+r.dr+'</span></span></div>'});
-  if(!g2&&!rs2.length)h+='<div style="padding:8px 2px;color:var(--text-muted);">Sin entrenamiento registrado.</div>';
+  var dk=dayKcal(sel),tk=(g2||dk.wk?dk.k:0)+sum(rs2.map(runKc));
+  if(g2||dk.wk){h+='<div class="li" style="align-items:flex-start;"><span style="color:'+GC[g2||"Torso A"]+';display:flex;">'+I("barbell")+'</span><span style="flex:1;">'+(g2?esc(g2)+' · '+n+' ejercicio'+(n==1?'':'s'):'Caminata inclinada')+(tm&&tm.st&&tm.en?' · '+tm.st+'–'+tm.en:'')+'<br><span style="font-size:12px;color:var(--text-secondary);">'+dk.ex.map(function(x){return esc(x[0])+' '+x[1]+'×'+esc(x[2])+(x[3]!==""&&num(x[3])>0?' · '+esc(x[3])+' kg':'')}).join('<br>')+'</span>'+(dk.wk?'<br><span style="font-size:12px;">Caminata: '+nm(dk.wk.m)+' min · '+nm(dk.wk.v)+' km/h · '+nm(dk.wk.i)+'% · ≈ '+dk.kw+' kcal</span>':'')+(dk.ex.length?'<br><span style="font-size:12px;">Fuerza: ≈ '+dk.kf+' kcal</span>':'')+'</span></div>'}
+  rs2.forEach(function(r){h+='<div class="li"><span style="color:'+RC+';display:flex;">'+I("stopwatch")+'</span><span style="flex:1;">'+TIPOS[r.t]+' · '+nm(r.km)+' km · '+fmtS(r.s)+' ('+pace(r)+') · ≈ '+runKc(r)+' kcal<br><span style="font-size:12px;color:var(--text-secondary);">'+(r.rn?'rápidos '+r.rc+'/'+r.rn+(r.rp?' a '+esc(r.rp):'')+' · ':'')+'esfuerzo '+r.esf+' · tobillo '+r.dt+' · rodilla '+r.dr+'</span></span></div>'});
+  if(tk)h+='<div class="li" style="font-weight:500;">Total del día: ≈ '+tk+' kcal'+(dk.est&&(g2||dk.wk)?' <span style="font-size:11px;font-weight:400;color:var(--text-muted);">(día anterior a la foto: calculado con tus datos actuales)</span>':'')+'</div>';
+  if(!g2&&!dk.wk&&!rs2.length)h+='<div style="padding:8px 2px;color:var(--text-muted);">Sin entrenamiento registrado.</div>';
   h+='</div>'+(sel<=TD?'<button onclick="U.qd=\''+sel+'\';U.qe=null;go(\'trote\')" style="width:100%;height:34px;margin-top:8px;">'+I("stopwatch")+' Registrar corrida este día</button>':'')}
  h+='<div style="font-size:11px;color:var(--text-muted);margin-top:10px;">El gimnasio queda marcado el día en que tachas al menos un ejercicio en Rutina.</div>';
  return h}
