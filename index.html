@@ -127,8 +127,11 @@ function kvGet(k){return new Promise(function(res){if(!DB)return res(null);try{v
 function kvDel(k){try{if(DB)DB.transaction("kv","readwrite").objectStore("kv").delete(k)}catch(e){}}
 function idbPut(v){try{if(DB)DB.transaction("kv","readwrite").objectStore("kv").put(v,KEY)}catch(e){}}
 var svT=null;
-function save(){S.ts=Date.now();var j=JSON.stringify(S),er=0;try{localStorage.setItem(KEY,j)}catch(e){er=1}if(er!==U.saveErr){U.saveErr=er;bars()}clearTimeout(svT);svT=setTimeout(function(){idbPut(j)},300)}
-idb().then(idbGet).then(function(j){try{if(j){var o=norm(JSON.parse(j));if((o.ts||0)>(S.ts||0)){S=o;try{localStorage.setItem(KEY,j)}catch(e){}draw()}}}catch(e){}if(S.ts)idbPut(JSON.stringify(S))}).then(function(){return kvGet("fh")}).then(function(h){FH=h||null;if(h&&U.scr=="menu")draw()}).then(cmSync);
+function save(){S.ts=Date.now();var j=JSON.stringify(S),er=0;try{localStorage.setItem(KEY,j)}catch(e){er=1}if(er!==U.saveErr){U.saveErr=er;bars()}clearTimeout(svT);svT=setTimeout(function(){idbPut(j)},300);clearTimeout(gsT);gsT=setTimeout(pubGasto,800)}
+var gsT=null;
+/* Publica las kilocalorías gastadas por día (rutina, caminata, trote y partidos) para Gramo a Gramo: clave compartida cl_gasto_v1 en este mismo origen. Solo lectura para la otra app. */
+function pubGasto(){try{var ds={},put=function(d){if(/^\d{4}-\d{2}-\d{2}$/.test(d))ds[d]=1};Object.keys(S.log).forEach(put);Object.keys(S.wk).forEach(put);Object.keys(S.snap).forEach(put);S.runs.forEach(function(r){put(r.d)});S.pt.forEach(function(p){put(p.d)});var out={},now=Date.now(),lim=new Date(now-400*864e5).toISOString().slice(0,10);Object.keys(ds).forEach(function(d){if(d<lim)return;var dk=dayKcal(d),k=((S.snap[d]||(S.log[d]||[]).length||S.wk[d])?dk.k:0)+S.runs.filter(function(r){return r.d==d}).reduce(function(a,r){return a+runKc(r)},0)+S.pt.filter(function(p){return p.d==d}).reduce(function(a,p){return a+p.kc},0);if(k>0)out[d]={k:Math.round(k),t:now}});localStorage.setItem('cl_gasto_v1',JSON.stringify({v:1,t:now,dias:out}))}catch(e){}}
+idb().then(idbGet).then(function(j){try{if(j){var o=norm(JSON.parse(j));if((o.ts||0)>(S.ts||0)){S=o;try{localStorage.setItem(KEY,j)}catch(e){}draw()}}}catch(e){}if(S.ts)idbPut(JSON.stringify(S))}).then(function(){return kvGet("fh")}).then(function(h){FH=h||null;if(h&&U.scr=="menu")draw()}).then(cmSync).then(function(){pubGasto()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 /* ---------- medidas compartidas con AyuNova y Calorías (medidas.js) ---------- */
