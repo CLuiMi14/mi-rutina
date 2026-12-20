@@ -69,6 +69,8 @@ body.ht .stk{bottom:104px}
 <div id="a"></div>
 <div id="tb"></div>
 <input id="rf" type="file" accept="application/json,.json" style="display:none">
+<script src="mantenimiento.js"></script>
+<script src="mant-config.js"></script>
 <script src="medidas.js"></script>
 <script src="grafico.js"></script>
 <script>
@@ -113,7 +115,7 @@ function days(a,b){return Math.round((ms(b)-ms(a))/864e5)}
 var TD=hoy();
 
 /* ---------- datos y guardado (doble copia) ---------- */
-var KEY="rutina_v2",OLD="rutina_v1",VER="2.3";
+var KEY="rutina_v2",OLD="rutina_v1",VER="2.4";
 function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",nac:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],cad:[],tm:{},asg:{},runs:[],plan:null,cr:{},ov:{},wk:{},snap:{},pt:[],cx:[],al:{},sy:null}}
 /* Limpieza de datos: todo lo que entra (memoria, respaldo, archivo compartido, deshacer) se revisa aquí. Evita que un archivo manipulado ejecute código o rompa la app. */
 function sane(o){var ob=function(x){return x&&typeof x=="object"&&!Array.isArray(x)?x:{}},ar=function(x){return Array.isArray(x)?x:[]},
@@ -192,6 +194,7 @@ function cmChip(){if(!cmOk())return "";var v=CLM.vistoEn("mirutina"),t;if(!v.len
 return '<div style="font-size:12px;padding:4px 10px;border-radius:8px;background:var(--bg-success);color:var(--text-success);display:inline-block;margin:6px 0;">🔗 Medidas compartidas · '+t+'</div>'}
 /* ---------- respaldo ---------- */
 function bajar(j,nom){var b=new Blob([j],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=nom;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)}
+if(window.CL_MANT)window.CL_MANT.backup=function(){dl()};
 function dl(){bajar(JSON.stringify(S,null,1),"mi-rutina-respaldo-"+TD+".json");S.bk=TD;save();U.msg="Respaldo descargado en tu carpeta de descargas.";U.dir="";draw()}
 function pickRestore(){document.getElementById("rf").value="";document.getElementById("rf").click()}
 function bkOk(o){return !!o&&typeof o=="object"&&!Array.isArray(o)&&!!o.log&&typeof o.log=="object"&&!Array.isArray(o.log)&&Array.isArray(o.real)}
@@ -678,7 +681,7 @@ h+=hlpTop();h+='<div style="text-align:center;margin:0 0 4px;font-size:22px;font
 var T=[["datos","user","Datos personales",!isNaN(edadMR())?edadMR()+" años · "+S.per.alt+" cm":"Completar"],["act","run","Tipo actividad",S.act],["peso","scale","Peso",l?nm(l[1])+" kg"+(b?" · IMC "+nm(b.toFixed(1)):""):"Sin registros"],["rut","barbell","Rutina","Toca: "+sug()],["trote","stopwatch","Trote",trSub()],["cal","calendar","Calendario",calSub()]];
 h+='<div class="tg">';T.forEach(function(t){h+='<button class="tile" onclick="go(\''+t[0]+'\')"><span style="font-size:30px;color:var(--ac);display:flex;">'+I(t[1])+'</span><span style="font-size:14px;font-weight:500;">'+t[2]+'</span><span style="font-size:12px;color:var(--text-muted);">'+esc(t[3])+'</span></button>'});
 h+='</div><div style="margin-top:18px;border-top:0.5px solid var(--border);padding-top:8px;font-size:12px;color:var(--text-secondary);">Datos guardados en este equipo (doble copia) · último respaldo: '+(bd===null?'nunca':bd<=0?'hoy':'hace '+bd+' días')+' · versión '+VER+'</div>';
-h+='<div style="display:flex;gap:6px;margin-top:6px;"><button onclick="dl()" style="flex:1;height:42px;">'+I("download")+' Descargar respaldo</button><button onclick="pickRestore()" style="flex:1;height:42px;">'+I("upload")+' Restaurar / Combinar</button></div>'+pwBox()+undoBox()+syncBox();
+h+='<div style="display:flex;gap:6px;margin-top:6px;"><button onclick="dl()" style="flex:1;height:42px;">'+I("download")+' Descargar respaldo</button><button onclick="pickRestore()" style="flex:1;height:42px;">'+I("upload")+' Restaurar / Combinar</button></div>'+pwBox()+undoBox()+syncBox()+'<div id="clm-host"></div>';
 if(U.msg)h+='<div style="font-size:12px;color:var(--text-success);margin-top:8px;">'+U.msg+'</div>';
 return h}
 function trSub(){TM={};var p=todayPlan(TD);return p.pre?"Parte el "+lbl(tIni()):p.fin?"Plan terminado":p.done?"Semana "+p.w+" completa":"Toca: "+TIPOS[p.k]+" "+nm(p.km)+" km"}
