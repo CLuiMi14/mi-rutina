@@ -68,8 +68,8 @@ body.ht .stk{bottom:104px}
 <div id="sb"></div>
 <div id="a"></div>
 <div id="tb"></div>
-<input id="rf" type="file" accept="application/json,.json" style="display:none">
-<script src="mantenimiento.js"></script>
+<input id="rf" type="file" accept="application/json,.txt,text/plain,.json" style="display:none">
+<script src="guardar.js"></script><script src="mantenimiento.js"></script>
 <script src="mant-config.js"></script>
 <script src="medidas.js"></script>
 <script src="grafico.js"></script>
@@ -195,7 +195,8 @@ return '<div style="font-size:12px;padding:4px 10px;border-radius:8px;background
 /* ---------- respaldo ---------- */
 function bajar(j,nom){var b=new Blob([j],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=nom;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)}
 if(window.CL_MANT)window.CL_MANT.backup=function(){dl()};
-function dl(){bajar(JSON.stringify(S,null,1),"mi-rutina-respaldo-"+TD+".json");S.bk=TD;save();U.msg="Respaldo descargado en tu carpeta de descargas.";U.dir="";draw()}
+function guardarResp(j,nom,fin){CLGuardar.guardar(new Blob([j],{type:"application/json"}),nom,{titulo:"Respaldo Mi rutina"}).then(function(r){if(r==="cancelado"){U.msg=CLGuardar.mensaje(r);U.dir="";draw();return}fin(CLGuardar.mensaje(r))})}
+function dl(){guardarResp(JSON.stringify(S,null,1),"mi-rutina-respaldo-"+TD+".json",function(m){S.bk=TD;save();U.msg=m;U.dir="";draw()})}
 function pickRestore(){document.getElementById("rf").value="";document.getElementById("rf").click()}
 function bkOk(o){return !!o&&typeof o=="object"&&!Array.isArray(o)&&!!o.log&&typeof o.log=="object"&&!Array.isArray(o.log)&&Array.isArray(o.real)}
 function bkBad(){U.rst=null;U.pwr=null;U.msg="Ese archivo no es un respaldo válido.";U.dir="";draw()}
@@ -221,8 +222,8 @@ function dlPw(){var a=document.getElementById("pw1").value,b=document.getElement
  U.pwe="Protegiendo el respaldo…";U.dir="";draw();
  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  pwKey(a,salt,PWI).then(function(k){return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(JSON.stringify(S)))}).then(function(ct){
-  bajar(JSON.stringify({app:"Mi rutina",cifrado:1,kdf:"PBKDF2-SHA256",it:PWI,salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(ct))}),"mi-rutina-respaldo-protegido-"+TD+".json");
-  S.bk=TD;save();U.pw=0;U.pwe="";U.msg="Respaldo con contraseña descargado. Sin esa contraseña no se puede abrir.";U.dir="";draw()
+  guardarResp(JSON.stringify({app:"Mi rutina",cifrado:1,kdf:"PBKDF2-SHA256",it:PWI,salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(ct))}),"mi-rutina-respaldo-protegido-"+TD+".json",function(m){
+  S.bk=TD;save();U.pw=0;U.pwe="";U.msg=m+" Con contraseña: sin ella no se puede abrir.";U.dir="";draw()})
  }).catch(function(){U.pwe="No se pudo proteger el respaldo en este navegador.";U.dir="";draw()})}
 function rsPw(){var p=document.getElementById("pw3").value,f=U.pwr;if(!p||!f)return;U.pwe="Abriendo…";U.dir="";draw();
  pwKey(p,ub64(f.salt),f.it).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(f.iv)},k,ub64(f.ct))}).then(function(pt){U.pwe="";loadBk(new TextDecoder().decode(pt))}).catch(function(){U.pwe="Contraseña incorrecta o archivo dañado.";U.dir="";draw()})}
