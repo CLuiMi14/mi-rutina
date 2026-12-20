@@ -114,7 +114,7 @@ var TD=hoy();
 
 /* ---------- datos y guardado (doble copia) ---------- */
 var KEY="rutina_v2",OLD="rutina_v1",VER="2.3";
-function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",nac:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],cad:[],tm:{},asg:{},runs:[],plan:null,ov:{},wk:{},snap:{},pt:[],cx:[],al:{},sy:null}}
+function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",nac:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],cad:[],tm:{},asg:{},runs:[],plan:null,cr:{},ov:{},wk:{},snap:{},pt:[],cx:[],al:{},sy:null}}
 /* Limpieza de datos: todo lo que entra (memoria, respaldo, archivo compartido, deshacer) se revisa aquí. Evita que un archivo manipulado ejecute código o rompa la app. */
 function sane(o){var ob=function(x){return x&&typeof x=="object"&&!Array.isArray(x)?x:{}},ar=function(x){return Array.isArray(x)?x:[]},
 fd=function(d){return typeof d=="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)},
@@ -144,6 +144,7 @@ o.pt=ar(o.pt).map(ob).filter(function(p){return fd(p.d)&&nb(p.id,0,1e15)!==null&
 o.ov=dk(o.ov,function(k,v){v=ob(v);var r={};if(nb(v.s,1,20)!==null)r.s=Math.round(+v.s);if(v.r)r.r=st(v.r,14);if(nb(v.t,5,900)!==null)r.t=Math.round(+v.t);return r});
 o.cx=ar(o.cx).map(ob).filter(function(c){return typeof c.n=="string"&&c.n.trim()&&G.indexOf(c.g)>=0}).map(function(c){return {n:c.n.slice(0,40),s:Math.round(nb(c.s,1,20)||3),r:st(c.r||"10",14),t:Math.round(nb(c.t,5,900)||60),w:c.w?1:0,g:c.g,o:c.o?1:0}});
 o.asg=dk(o.asg,function(a,m){return dk(m,function(n,x){x=ob(x);if(G.indexOf(x.g)>=0)return {o:x.o?1:0,g:x.g}})});
+var cr0=ob(o.cr),cr1={};Object.keys(cr0).forEach(function(k){var x=ob(cr0[k]);if(/^\d{1,3}$/.test(k)&&+k>=2&&nb(x.t,0,500)!==null)cr1[k]={t:+x.t,ts:fd(x.ts)?x.ts:null}});o.cr=cr1;
 if(o.plan!==null){var pl=ob(o.plan),tb=ar(pl.tabla).filter(function(a){return Array.isArray(a)&&a.length==3&&a.every(function(n){return nb(n,0,50)!==null})}).map(function(a){return a.map(Number)});
  o.plan=(fd(pl.inicio)&&tb.length)?{inicio:pl.inicio,tabla:tb,aj:pl.aj&&typeof pl.aj=="object"?JSON.parse(JSON.stringify(pl.aj)):null,ts:fd(pl.ts)?pl.ts:null}:null}
 return o}
@@ -425,11 +426,11 @@ var TROTE={
  inicio:"2026-12-14",            // lunes de la semana 1
  // km por semana: [intervalos, continua suave, larga]
  tabla:[[2,2,2.5],[2,2.5,2.5],[2.5,2.5,3],[2,2,2.5],[2.5,2.5,3.5],[3,2.5,3.5],[3,3,4],[2.5,2.5,3.5],[3.5,3,4.5],[3.5,3.5,5],[4,4,5.5],[3,3,4.5],[4.5,4.5,6],[5,4.5,7],[5,5,8.5],[4,4,10]],
- rapidosMin:0.80, // % mínimo de rápidos completados para subir
- cumple:0.90,      // % mínimo de lo planeado para subir
- esfMax:7,         // esfuerzo máximo (1-10) para subir; desde esfMax+1 se baja
- dolorMax:3,       // dolor máximo (0-10) para subir; sobre esto se baja
- subir:1.10,       // próxima semana = km reales × esto
+ dolorMax:3,       // dolor sobre este valor en UNA corrida baja ese día (ajuste del día)
+ dolorMant:5,      // dolor semanal desde aquí: se mantiene lo corrido
+ dolorBaja:8,      // dolor semanal desde aquí (más de 7): baja 'bajar'
+ esfAlto:8,        // esfuerzo desde aquí: solo avisa (sube igual)
+ subir:1.10,       // próxima semana = km reales × esto (siempre, aunque no cumpla)
  tope:1.15,        // nunca más que la tabla × esto
  bajar:0.90,       // si hubo esfuerzo o dolor alto
  descarga:0.80,    // cada cierta semana se baja a este %
@@ -460,15 +461,20 @@ var TM={};
 function wSt(w){var rs=wRuns(w),s=sess(w,tgt(w).t),a=0,p=0,esf=0,dol=0,hc={},rc=0,rn=0;
  rs.forEach(function(r){a+=r.km;if(r.rn){rc+=r.rc||0;rn+=r.rn}esf=Math.max(esf,r.esf||0);dol=Math.max(dol,r.dt||0,r.dr||0);if(r.t!="X"){p+=r.kp;hc[r.t]=1}});
  TK.forEach(function(k,i){if(!hc[k])p+=s[i]});return {a:r1(a),p:r1(p),esf:esf,dol:dol,n:rs.length,hc:hc,rc:rc,rn:rn}}
+/* Regla de la semana w a partir de lo hecho en la semana w-1 (sin mirar el cierre manual). */
+function calcSem(w){var c=TC(),tb=sum(tillTb(w)),p=tgt(w-1),st=wSt(w-1),des=c.cadaDescarga&&w%c.cadaDescarga==0,pd=c.cadaDescarga&&(w-1)%c.cadaDescarga==0,r;
+ if(des)return {t:p.t*c.descarga,why:"Semana de descarga: "+pc(c.descarga)+" de la semana anterior para que el cuerpo asimile."};
+ if(!st.n)return {t:p.t,why:"La semana pasada no registraste corridas: repetimos el volumen."};
+ var pr=" (hiciste "+nm(st.a)+" de "+nm(st.p)+" km, "+pc(st.a/st.p)+")";
+ if(st.dol>=c.dolorBaja)return {t:st.a*c.bajar,why:"Dolor "+st.dol+"/10 la semana pasada: bajamos "+pc(1-c.bajar)+" sobre lo que corriste"+pr+"."};
+ if(st.dol>=c.dolorMant)return {t:st.a,why:"Dolor "+st.dol+"/10 la semana pasada: mantenemos lo que corriste"+pr+"."};
+ var b=pd?Math.max(st.a,p.t/c.descarga):st.a,v=b*c.subir,cap=tb*c.tope;
+ return {t:Math.min(v,cap),why:"Sube "+pc(c.subir-1)+" sobre lo que corriste"+pr+(st.esf>=c.esfAlto?"; el esfuerzo fue "+st.esf+"/10, cuídate":"")+(v>cap?" (con tope de "+pc(c.tope-1)+" sobre la tabla)":"")+"."}}
+function tillTb(w){return tTabla()[w-1]||[0]}
 function tgt(w){if(TM[w])return TM[w];var c=TC(),T=tTabla(),tb=sum(T[w-1]||[0]),r;
  if(w<=1)r={t:tb,why:"Primera semana: se usan los km de la tabla."};
- else{var p=tgt(w-1),st=wSt(w-1),des=c.cadaDescarga&&w%c.cadaDescarga==0,pd=c.cadaDescarga&&(w-1)%c.cadaDescarga==0,
-  rl=st.rn&&st.rc<c.rapidosMin*st.rn,ok=st.a>=c.cumple*st.p&&st.esf<=c.esfMax&&st.dol<=c.dolorMax&&!rl,mal=st.esf>c.esfMax||st.dol>c.dolorMax;
-  if(des)r={t:p.t*c.descarga,why:"Semana de descarga: "+pc(c.descarga)+" de la semana anterior para que el cuerpo asimile."};
-  else if(ok){var b=pd?Math.max(st.a,p.t/c.descarga):st.a,v=b*c.subir,cap=tb*c.tope;r={t:Math.min(v,cap),why:"La semana pasada cumpliste "+pc(st.a/st.p)+" ("+nm(st.a)+" de "+nm(st.p)+" km) con esfuerzo máx. "+st.esf+" y dolor máx. "+st.dol+": sube "+pc(c.subir-1)+(v>cap?" (con tope de "+pc(c.tope-1)+" sobre la tabla)":"")+"."}}
-  else if(mal)r={t:p.t*c.bajar,why:"La semana pasada tuviste "+(st.dol>c.dolorMax?"dolor "+st.dol+"/10":"esfuerzo "+st.esf+"/10")+": bajamos "+pc(1-c.bajar)+"."};
-  else if(rl&&st.a>=c.cumple*st.p)r={t:p.t,why:"La semana pasada completaste "+st.rc+" de "+st.rn+" rápidos (menos de "+pc(c.rapidosMin)+"): repetimos el volumen."};
-  else r={t:p.t,why:st.n?"La semana pasada hiciste "+nm(st.a)+" de "+nm(st.p)+" km ("+pc(st.a/st.p)+"): repetimos el volumen.":"La semana pasada no registraste corridas: repetimos el volumen."}}
+ else if(S.cr&&S.cr[w]){r={t:S.cr[w].t,why:"Fijada por ti con «Calcular próxima semana»"+(S.cr[w].ts?" el "+lbl(S.cr[w].ts):"")+"."}}
+ else r=calcSem(w);
  r.t=r1(r.t);r.tb=r1(tb);TM[w]=r;return r}
 function lastPain(d){var r=null;S.runs.forEach(function(x){if(x.d<d&&days(x.d,d)<=7&&(!r||x.d>=r.d))r=x});return r?Math.max(r.dt||0,r.dr||0):0}
 function adj(d){var c=TC(),g=S.gday[d],gy=S.gday[ad(d,-1)],f=c.gym.ninguno,why=[],ns=0,lp=lastPain(d);
@@ -541,6 +547,23 @@ d.t.forEach(function(a,k){h+='<div style="display:grid;grid-template-columns:34p
 h+='<div style="display:flex;gap:6px;margin:6px 0;"><button onclick="pdAdd()" style="flex:1;height:42px;">+ Semana</button><button onclick="pdDel()" style="flex:1;height:42px;">− Última</button></div>';
 if(U.pe)h+='<div style="font-size:12px;color:var(--text-danger);">'+esc(U.pe)+'</div>';
 return h+'<div class="stk" style="display:flex;gap:6px;"><button onclick="pdSave()" class="on" style="flex:2;height:44px;font-weight:500;">Guardar plan</button><button onclick="pdCancel()" style="flex:1;height:44px;">Cancelar</button></div></div>'}
+/* ---- Calcular próxima semana (cierre manual) ---- */
+function ccOn(){var w=tW(TD),c=S.cr&&S.cr[w+1];if(c){var o=S.cr[w+1];delete S.cr[w+1];TM={};var r=calcSem(w+1);S.cr[w+1]=o;TM={};U.cc={w:w+1,t:r1(r.t),why:r.why}}else{var r2=calcSem(w+1);U.cc={w:w+1,t:r1(r2.t),why:r2.why}}U.dir="";draw()}
+function ccOk(){var v=num(document.getElementById("cct").value);if(isNaN(v)||v<1||v>100){U.cc.err="Ingresa los km totales de la semana (ej. 5,5)";U.dir="";draw();return}S.cr=S.cr||{};S.cr[U.cc.w]={t:r1(v),ts:TD};TM={};U.cc=null;save();U.msg="Semana siguiente fijada. Tus corridas no se tocaron.";U.dir="";draw()}
+function ccNo(){U.cc=null;U.dir="";draw()}
+function ccDel(w){if(S.cr)delete S.cr[w];TM={};save();U.msg="Se quitó el cálculo manual: la semana vuelve a calcularse sola.";U.dir="";draw()}
+function ccBox(w,N,st,t){if(w>=N)return "";var n=w+1,h="";
+ if(U.cc&&U.cc.w==n){var s=sess(n,U.cc.t),pl=sum(tillTb(n));
+  h='<div style="border:1px solid var(--ac);border-radius:10px;padding:10px;margin:8px 0;"><div style="font-size:14px;font-weight:500;">Cerrar semana '+w+' y calcular la '+n+'</div>'+
+  '<div style="font-size:13px;margin-top:6px;">Planeado '+nm(st.p)+' km · hecho <b style="font-weight:500;">'+nm(st.a)+' km</b> ('+(st.p?pc(st.a/st.p):'–')+')<br>Esfuerzo máx '+st.esf+' · dolor máx '+st.dol+'</div>'+
+  '<div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">'+esc(U.cc.why)+'</div>'+
+  '<label class="fl" for="cct">Km totales semana '+n+'</label><input id="cct" type="text" inputmode="decimal" value="'+nm(U.cc.t)+'" oninput="var v=num(this.value);if(!isNaN(v))document.getElementById(\'ccs\').textContent=sess('+n+',v).map(nm).join(\' / \')+\' km\'" style="width:100%;">'+
+  '<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Reparto (intervalos / continua / larga): <span id="ccs">'+s.map(nm).join(" / ")+' km</span></div>'+
+  (U.cc.err?'<div style="font-size:12px;color:var(--text-danger);margin-top:4px;">'+esc(U.cc.err)+'</div>':'')+
+  '<div style="display:flex;gap:6px;margin-top:8px;"><button onclick="ccOk()" class="on" style="flex:2;height:46px;font-weight:500;">Aceptar</button><button onclick="ccNo()" style="flex:1;height:46px;">Cancelar</button></div></div>'}
+ else{var f=S.cr&&S.cr[n];
+  h='<button onclick="ccOn()" style="width:100%;height:44px;margin:6px 0;">'+I("run")+' Calcular próxima semana</button>'+(f?'<div style="font-size:12px;color:var(--text-muted);">Semana '+n+' ya fijada en '+nm(f.t)+' km. <button onclick="ccDel('+n+')" style="all:unset;cursor:pointer;color:var(--ac);">Quitar</button></div>':'')}
+ return h}
 function vTrote(){var h=hdr("Trote"),c=TC(),w=tW(TD),N=tNW(),tp=todayPlan(TD);
  h+='<button onclick="var f=document.getElementById(\'qf\');if(f)f.scrollIntoView({behavior:\'smooth\'})" class="on" style="width:100%;height:44px;margin-bottom:6px;">'+I("stopwatch")+' Registrar corrida</button>';
  if(w<1)h+=box('<div style="font-size:14px;font-weight:500;">El plan parte el lunes '+lbly(tIni())+'</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Semana 1: '+tTabla()[0].map(nm).join(" / ")+' km (intervalos / continua / larga). Mientras, puedes registrar corridas sueltas como «Extra».</div>');
@@ -549,7 +572,7 @@ function vTrote(){var h=hdr("Trote"),c=TC(),w=tW(TD),N=tNW(),tp=todayPlan(TD);
   h+='<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-size:18px;font-weight:500;flex:1;">Semana '+w+' de '+N+(des?' · descarga':'')+'</span><span style="font-size:12px;color:var(--text-secondary);">'+lbl(wIni(w))+' – '+lbl(ad(wIni(w),6))+'</span></div>';
   h+='<div style="font-size:13px;margin:4px 0;">Objetivo <b style="font-weight:500;">'+nm(t.t)+' km</b> <span style="color:var(--text-muted);">(tabla '+nm(t.tb)+')</span> · llevas <b style="font-weight:500;">'+nm(st.a)+' km</b></div>';
   h+='<div style="height:6px;border-radius:3px;background:var(--bg-neutral);overflow:hidden;"><div style="height:100%;width:'+Math.min(100,Math.round(st.a/t.t*100))+'%;background:'+RC+';"></div></div>';
-  h+='<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">'+esc(t.why)+'</div>';
+  h+='<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">'+esc(t.why)+'</div>'+ccBox(w,N,st,t);
   if(tp.done)h+=box('<div style="font-size:14px;font-weight:500;color:var(--text-success);display:flex;gap:6px;align-items:center;">'+I("check")+' Semana completa</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Si quieres, registra una corrida «Extra». El lunes se calcula la semana siguiente.</div>','background:var(--bg-success);border-color:var(--border-success);');
   else{var a=tp.a;h+=box('<div style="font-size:12px;color:var(--text-secondary);">Próxima corrida</div><div style="font-size:18px;font-weight:500;margin:2px 0;">'+(tp.k=="I"&&a.ns&&w>=5?'Continua suave (en vez de intervalos)':TIPOS[tp.k])+' · '+nm(tp.km)+' km</div>'+
    (a.f<1?'<div style="font-size:12px;color:var(--text-warning);background:var(--bg-warning);border-radius:6px;padding:4px 6px;margin:4px 0;">'+(tp.km<tp.base?'Ajustado desde '+nm(tp.base)+' km porque ':'Ojo: ')+esc(a.why.join("; ").replace(/ese día/g,"hoy").replace("el día anterior","ayer"))+'.</div>':'')+
@@ -616,7 +639,7 @@ function vCal(){if(!U.cm)U.cm=TD.slice(0,7);var y=+U.cm.slice(0,4),m=+U.cm.slice
 /* ---------- navegación ---------- */
 var ORD={menu:0,datos:1,act:1,peso:1,rut:1,trote:1,cal:1,det:2},SCR=["menu","datos","act","peso","rut","trote","cal","det"];
 function go(s){if(location.hash!=="#"+s){location.hash=s;return}show(s)}
-function show(s){if(SCR.indexOf(s)<0)s="menu";if(s=="det"&&U.det==null)s="rut";U.dir=ORD[s]>=ORD[U.scr]?"fwd":"back";if(s==U.scr)U.dir="";U.scr=s;U.help=0;U.nx=null;U.pd=null;U.pe="";U.cxd=null;U.msg=s=="menu"?U.msg:"";U.err="";U.dmsg="";U.ed=null;U.cdel=null;U.ccdel=null;U.qdel=null;U.rpl=0;U.resT="";if(s!="trote"){U.qe=null;U.imp=0;U.impP=null;U.impE=""}if(s!="trote"&&s!="cal")U.qd=null;if(s!="rut"){U.edit=0;U.sel={}}draw();window.scrollTo(0,0)}
+function show(s){if(SCR.indexOf(s)<0)s="menu";if(s=="det"&&U.det==null)s="rut";U.dir=ORD[s]>=ORD[U.scr]?"fwd":"back";if(s==U.scr)U.dir="";U.scr=s;U.help=0;U.nx=null;U.pd=null;U.pe="";U.cxd=null;U.cc=null;U.msg=s=="menu"?U.msg:"";U.err="";U.dmsg="";U.ed=null;U.cdel=null;U.ccdel=null;U.qdel=null;U.rpl=0;U.resT="";if(s!="trote"){U.qe=null;U.imp=0;U.impP=null;U.impE=""}if(s!="trote"&&s!="cal")U.qd=null;if(s!="rut"){U.edit=0;U.sel={}}draw();window.scrollTo(0,0)}
 window.addEventListener("hashchange",function(){show(location.hash.slice(1)||"menu")});
 var HELP={menu:"<b>Menú.</b> Desde aquí entras a cada parte. Tus datos se guardan solo en este equipo, por eso haz un <b>respaldo</b> cada semana. Para juntar los datos de dos equipos usa <b>Restaurar → Combinar</b> o, en el computador, <b>Sincronizar</b>.",
 datos:"<b>Datos personales.</b> Sirven para el IMC y la proyección de peso. Cambia lo que quieras y toca <b>Guardar</b>. La cintura se mide a la altura del ombligo y la cadera en su parte más ancha. Peso, cintura, cadera y altura se comparten con AyuNova y Calorías en este teléfono: editar o borrar aquí lo cambia en las tres.",
