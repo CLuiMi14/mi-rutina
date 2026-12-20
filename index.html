@@ -11,16 +11,20 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=5">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="icon-192.png?v=5">
+<link rel="stylesheet" href="luilab-base.css?v=1">
+<script>window.LL_CONF={prefijo:"rutina_",app:"Mi rutina"}</script>
+<script src="luilab-base.js?v=1"></script>
 <style>
-:root{--ac:#185FA5;--surface-2:#fff;--page:#f6f5f1;--bg-neutral:#eeece5;--border:#dcdad2;--border-strong:#a8a69e;--border-stronger:#7c7a73;--text-primary:#1f1f1d;--text-secondary:#5f5e5a;--text-muted:#7c7a73;--bg-success:#e6f2dc;--text-success:#27500a;--border-success:#639922;--bg-danger:#fcebeb;--text-danger:#a32d2d;--border-danger:#e24b4a;--bg-warning:#faeeda;--text-warning:#854f0b;--border-warning:#ba7517}
-@media (prefers-color-scheme:dark){:root{--ac:#85B7EB;--surface-2:#1f1f1d;--page:#161614;--bg-neutral:#2a2926;--border:#3a3935;--border-strong:#5f5e5a;--border-stronger:#8a8983;--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#8a8983;--bg-success:#1d2b14;--text-success:#c0dd97;--border-success:#639922;--bg-danger:#3a1b1b;--text-danger:#f09595;--border-danger:#e24b4a;--bg-warning:#33260f;--text-warning:#fac775;--border-warning:#ba7517}}
+:root{--ac:#185FA5;--surface-2:#fff;--page:#f6f5f1;--bg-neutral:#eeece5;--border:#dcdad2;--border-strong:#a8a69e;--border-stronger:#7c7a73;--text-primary:#14213D;--text-secondary:#5A6378;--text-muted:#7c7a73;--bg-success:#E3F2E8;--text-success:#1E7B4F;--border-success:#1E7B4F;--bg-danger:#FBE4E2;--text-danger:#B3261E;--border-danger:#B3261E;--bg-warning:#FFF3D6;--text-warning:#7A5300;--border-warning:#E0A100}
+:root[data-tema=oscuro]{--ac:#85B7EB;--surface-2:#1f1f1d;--page:#161614;--bg-neutral:#2a2926;--border:#3a3935;--border-strong:#5f5e5a;--border-stronger:#8a8983;--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#8a8983;--bg-success:#1d2b14;--text-success:#c0dd97;--border-success:#639922;--bg-danger:#3a1b1b;--text-danger:#f09595;--border-danger:#e24b4a;--bg-warning:#33260f;--text-warning:#fac775;--border-warning:#ba7517}
+@media (prefers-color-scheme:dark){:root[data-tema=auto]{--ac:#85B7EB;--surface-2:#1f1f1d;--page:#161614;--bg-neutral:#2a2926;--border:#3a3935;--border-strong:#5f5e5a;--border-stronger:#8a8983;--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#8a8983;--bg-success:#1d2b14;--text-success:#c0dd97;--border-success:#639922;--bg-danger:#3a1b1b;--text-danger:#f09595;--border-danger:#e24b4a;--bg-warning:#33260f;--text-warning:#fac775;--border-warning:#ba7517}}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--page);color:var(--text-primary);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--page);color:var(--text-primary);font:14px/1.4 var(--ll-letra);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 body.ht{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 #a{max-width:460px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 10px 16px;overflow-x:hidden}
 button,input,select{font:inherit;font-size:14px;color:var(--text-primary)}
-button{background:var(--surface-2);border:1px solid var(--border-strong);border-radius:10px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+button{background:var(--surface-2);border:1px solid var(--border-strong);border-radius:12px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 button:active{transform:scale(.98)}
 input[type=text],input[type=time],input[type=date],select{height:40px;padding:0 8px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px}
 input[type=time]::-webkit-calendar-picker-indicator{display:none}
@@ -115,7 +119,7 @@ function days(a,b){return Math.round((ms(b)-ms(a))/864e5)}
 var TD=hoy();
 
 /* ---------- datos y guardado (doble copia) ---------- */
-var KEY="rutina_v2",OLD="rutina_v1",VER="2.4";
+var KEY="rutina_v2",OLD="rutina_v1",VER="2.5";
 function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",nac:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],cad:[],tm:{},asg:{},runs:[],plan:null,cr:{},ov:{},wk:{},snap:{},pt:[],cx:[],al:{},sy:null}}
 /* Limpieza de datos: todo lo que entra (memoria, respaldo, archivo compartido, deshacer) se revisa aquí. Evita que un archivo manipulado ejecute código o rompa la app. */
 function sane(o){var ob=function(x){return x&&typeof x=="object"&&!Array.isArray(x)?x:{}},ar=function(x){return Array.isArray(x)?x:[]},
@@ -125,7 +129,7 @@ st=function(v,m){return String(v==null?"":v).slice(0,m)},
 dk=function(x,f){var r={};Object.keys(ob(x)).forEach(function(k){if(k==="__proto__"||k==="constructor"||k==="prototype")return;var v=f(k,x[k]);if(v!==undefined)r[k]=v});return r},
 G=["Torso A","Piernas","Torso B","Core"],hh=function(v){v=st(v,5);return /^([01]?\d|2[0-3]):[0-5]\d$/.test(v)?v:""};
 o.per=ob(o.per);["nom","edad","sexo","alt","meta","kcal"].forEach(function(k){if(o.per[k]!==undefined)o.per[k]=st(o.per[k],k=="nom"?40:10)});o.per.nac=fd(o.per.nac)?o.per.nac:"";if("HMNP".indexOf(o.per.sexo)<0||o.per.sexo==="")o.per.sexo="H";
-o.app="Mi rutina";o.act=st(o.act,20);o.bk=fd(o.bk)?o.bk:null;o.ts=nb(o.ts,0,1e14)||0;
+delete o._app;delete o._ver;delete o._fecha;o.app="Mi rutina";o.act=st(o.act,20);o.bk=fd(o.bk)?o.bk:null;o.ts=nb(o.ts,0,1e14)||0;
 o.sy=o.sy&&nb(o.sy.t,0,1e14)?{t:o.sy.t}:null;
 var cv=ob(o.cv);o.cv={p:cv.p?1:0,m:cv.m?1:0,r:cv.r?1:0};
 o.log=dk(o.log,function(d,a){if(!fd(d))return;return ar(a).filter(function(n){return typeof n=="string"}).map(function(n){return n.slice(0,60)})});
@@ -195,8 +199,10 @@ return '<div style="font-size:12px;padding:4px 10px;border-radius:8px;background
 /* ---------- respaldo ---------- */
 function bajar(j,nom){var b=new Blob([j],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=nom;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)}
 if(window.CL_MANT)window.CL_MANT.backup=function(){dl()};
+function hhmm(){var d=new Date();return p2(d.getHours())+p2(d.getMinutes())}
+function conMeta(o){return Object.assign({},o,{_app:"mi-rutina",_ver:VER,_fecha:new Date().toISOString()})}
 function guardarResp(j,nom,fin){CLGuardar.guardar(new Blob([j],{type:"application/json"}),nom,{titulo:"Respaldo Mi rutina"}).then(function(r){if(r==="cancelado"){U.msg=CLGuardar.mensaje(r);U.dir="";draw();return}fin(CLGuardar.mensaje(r))})}
-function dl(){guardarResp(JSON.stringify(S,null,1),"mi-rutina-respaldo-"+TD+".json",function(m){S.bk=TD;save();U.msg=m;U.dir="";draw()})}
+function dl(){guardarResp(JSON.stringify(conMeta(S),null,1),"mi-rutina-respaldo-"+TD+"-"+hhmm()+".json",function(m){S.bk=TD;save();U.msg=m;U.dir="";draw()})}
 function pickRestore(){document.getElementById("rf").value="";document.getElementById("rf").click()}
 function bkOk(o){return !!o&&typeof o=="object"&&!Array.isArray(o)&&!!o.log&&typeof o.log=="object"&&!Array.isArray(o.log)&&Array.isArray(o.real)}
 function bkBad(){U.rst=null;U.pwr=null;U.msg="Ese archivo no es un respaldo válido.";U.dir="";draw()}
@@ -221,8 +227,8 @@ function dlPw(){var a=document.getElementById("pw1").value,b=document.getElement
  if(a!==b){U.pwe="Las contraseñas no coinciden.";U.dir="";draw();return}
  U.pwe="Protegiendo el respaldo…";U.dir="";draw();
  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
- pwKey(a,salt,PWI).then(function(k){return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(JSON.stringify(S)))}).then(function(ct){
-  guardarResp(JSON.stringify({app:"Mi rutina",cifrado:1,kdf:"PBKDF2-SHA256",it:PWI,salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(ct))}),"mi-rutina-respaldo-protegido-"+TD+".json",function(m){
+ pwKey(a,salt,PWI).then(function(k){return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(JSON.stringify(conMeta(S))))}).then(function(ct){
+  guardarResp(JSON.stringify({app:"Mi rutina",_app:"mi-rutina",_ver:VER,_fecha:new Date().toISOString(),cifrado:1,kdf:"PBKDF2-SHA256",it:PWI,salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(ct))}),"mi-rutina-respaldo-protegido-"+TD+"-"+hhmm()+".json",function(m){
   S.bk=TD;save();U.pw=0;U.pwe="";U.msg=m+" Con contraseña: sin ella no se puede abrir.";U.dir="";draw()})
  }).catch(function(){U.pwe="No se pudo proteger el respaldo en este navegador.";U.dir="";draw()})}
 function rsPw(){var p=document.getElementById("pw3").value,f=U.pwr;if(!p||!f)return;U.pwe="Abriendo…";U.dir="";draw();
@@ -653,13 +659,13 @@ rut:"<b>Rutina.</b> Marca el cuadro al terminar un ejercicio. Toca el reloj para
 det:"<b>Ejercicio.</b> Muestra cómo se hace y el historial de kilos. Puedes ver la imagen animada o solo el inicio y el final.",
 trote:"<b>Trote.</b> Arriba ves la corrida que toca hoy. <b>Registrar corrida</b> te lleva al formulario. En <b>Plan completo</b> puedes editar las semanas, e <b>Importar plan</b> acepta un plan nuevo pegado desde el chat.",
 cal:"<b>Calendario.</b> Toca un día para ver qué hiciste. Puedes marcar gimnasio en días pasados, registrar corridas y partidos, y editar los partidos con el lápiz."};
-function hlpBtn(){return '<button onclick="U.help=!U.help;U.dir=\'\';draw()" aria-label="Ayuda" aria-expanded="'+(!!U.help)+'" style="margin-left:auto;width:42px;height:42px;padding:0;border-radius:50%;'+(U.help?'border:2px solid var(--ac);':'')+'">'+I("info")+'</button>'}
+function hlpBtn(){return '<button class="ll-i" onclick="LL.info()" aria-label="Información y ayuda" style="margin-left:auto;">i</button>'}
 function hlpPanel(){return U.help?'<div class="hlp" role="note">'+(HELP[U.scr]||"")+'</div>':''}
 function hlpTop(){return '<div style="display:flex;">'+hlpBtn()+'</div>'+hlpPanel()}
 function hdr(t,back){back=back||"menu";return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><button onclick="go(\''+back+'\')" style="height:42px;padding:0 10px;">'+I("arrow-left")+' '+(back=="menu"?"Menú":"Rutina")+'</button><span style="font-size:18px;font-weight:500;">'+t+'</span>'+hlpBtn()+'</div>'+hlpPanel()}
 function bars(){var e=document.getElementById("sb");if(!e)return;var h="",bd=S.bk?days(S.bk,TD):null;
 if(U.saveErr)h+='<div style="background:var(--bg-danger);color:var(--text-danger);border:1px solid var(--border-danger);">'+I("alert-triangle")+'<span style="flex:1;">No se pudo guardar en este equipo (¿memoria llena?). Descarga un respaldo ahora.</span><button onclick="dl()" style="height:40px;padding:0 10px;">Respaldar</button></div>';
-if(U.scr!="menu"&&!isEmpty(S)&&(bd===null||bd>7))h+='<div style="background:var(--bg-warning);color:var(--text-warning);border:1px solid var(--border-warning);">'+I("alert-triangle")+'<span style="flex:1;">'+(bd===null?'Aún no respaldas tus datos.':'Hace '+bd+' días sin respaldo.')+'</span><button onclick="dl()" style="height:40px;padding:0 10px;">Respaldar</button></div>';
+if(U.scr!="menu"&&!isEmpty(S)&&(bd===null||bd>=7))h+='<div style="'+(bd===null||bd>=14?'background:var(--bg-danger);color:var(--text-danger);border:1px solid var(--border-danger);':'background:var(--bg-warning);color:var(--text-warning);border:1px solid var(--border-warning);')+'">'+I("alert-triangle")+'<span style="flex:1;">'+(bd===null?'Aún no respaldas tus datos.':'Hace '+bd+' días sin respaldo.')+'</span><button onclick="dl()" style="height:40px;padding:0 10px;">Respaldar</button></div>';
 if(e.getAttribute("data-h")!==h){e.innerHTML=h;e.setAttribute("data-h",h)}}
 /* ---------- vistas ---------- */
 function row(n){var i=NM.indexOf(n),e=CAT[n],c=wk(n),ck=isD(n),bl=c>=3&&!ck,tx=e.s+"×"+e.r+" · "+e.t+"s",fs=tx.length>12?12:13,h="",act=U.T&&U.T.n==n,sr=U.srDay===TD?U.sr[n]:0;
@@ -677,7 +683,7 @@ function vMenu(){var l=last(),b=imc(),h="",bd=S.bk?days(S.bk,TD):null;
 if(U.pwr)h+=pwrBox();
 else if(U.rst)h+='<div style="border:1px solid var(--ac);border-radius:10px;padding:10px;margin-bottom:8px;"><div style="font-size:13px;margin-bottom:8px;">Este respaldo tiene '+U.rst.real.length+' pesajes, '+Object.keys(U.rst.log).length+' días entrenados y '+U.rst.runs.length+' corridas. <b>Combinar</b> junta ambos y no pierde nada (recomendado). <b>Reemplazar</b> borra lo que tienes ahora.</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button onclick="okMerge()" class="on" style="flex:2;height:44px;min-width:120px;">Combinar</button><button onclick="okRestore()" style="flex:1;height:44px;min-width:100px;">Reemplazar</button><button onclick="U.rst=null;U.dir=\'\';draw()" style="flex:1;height:44px;min-width:90px;">Cancelar</button></div></div>';
 else if(isEmpty(S)&&!U.lostOk)h+='<div style="border:1px solid var(--border-warning);background:var(--bg-warning);color:var(--text-warning);border-radius:8px;padding:10px;margin-bottom:8px;"><div style="font-size:13px;margin-bottom:8px;">No hay datos guardados en este equipo. Si tienes un respaldo, restáuralo ahora.</div><div style="display:flex;gap:6px;"><button onclick="pickRestore()" style="flex:1;height:42px;">'+I("upload")+' Restaurar respaldo</button><button onclick="U.lostOk=1;U.dir=\'\';draw()" style="flex:1;height:42px;">Empezar de cero</button></div></div>';
-else if(!isEmpty(S)&&(bd===null||bd>7))h+='<div style="border:1px solid var(--border-warning);background:var(--bg-warning);color:var(--text-warning);border-radius:8px;padding:8px;display:flex;align-items:center;gap:8px;">'+I("alert-triangle")+'<span style="flex:1;font-size:12px;">'+(bd===null?'Aún no respaldas tus datos.':'Hace '+bd+' días que no respaldas tus datos.')+'</span><button onclick="dl()" style="height:40px;padding:0 8px;">Respaldar</button></div>';
+else if(!isEmpty(S)&&(bd===null||bd>=7))h+='<div style="'+(bd===null||bd>=14?'border:1px solid var(--border-danger);background:var(--bg-danger);color:var(--text-danger);':'border:1px solid var(--border-warning);background:var(--bg-warning);color:var(--text-warning);')+'border-radius:8px;padding:8px;display:flex;align-items:center;gap:8px;">'+I("alert-triangle")+'<span style="flex:1;font-size:12px;">'+(bd===null?'Aún no respaldas tus datos.':'Hace '+bd+' días que no respaldas tus datos.')+'</span><button onclick="dl()" style="height:40px;padding:0 8px;">Respaldar</button></div>';
 h+=hlpTop();h+='<div style="text-align:center;margin:0 0 4px;font-size:22px;font-weight:500;">'+esc(S.app)+'</div><div style="text-align:center;font-size:13px;color:var(--text-secondary);margin-bottom:16px;">'+(S.per.nom?'Hola, '+esc(S.per.nom)+' · ':'')+DIAS[dow(TD)]+' '+lbl(TD)+'</div>';
 var T=[["datos","user","Datos personales",!isNaN(edadMR())?edadMR()+" años · "+S.per.alt+" cm":"Completar"],["act","run","Tipo actividad",S.act],["peso","scale","Peso",l?nm(l[1])+" kg"+(b?" · IMC "+nm(b.toFixed(1)):""):"Sin registros"],["rut","barbell","Rutina","Toca: "+sug()],["trote","stopwatch","Trote",trSub()],["cal","calendar","Calendario",calSub()]];
 h+='<div class="tg">';T.forEach(function(t){h+='<button class="tile" onclick="go(\''+t[0]+'\')"><span style="font-size:30px;color:var(--ac);display:flex;">'+I(t[1])+'</span><span style="font-size:14px;font-weight:500;">'+t[2]+'</span><span style="font-size:12px;color:var(--text-muted);">'+esc(t[3])+'</span></button>'});
@@ -764,6 +770,11 @@ var tb=document.getElementById("tb");tb.innerHTML=tbar();document.body.classList
 document.addEventListener("visibilitychange",function(){if(!document.hidden){if(cmOk()){CLM.marcar("mirutina");if(cmPull())draw()}var t=hoy();if(U.T){if(U.T.fin)wake(0);else wake(1)}tick();if(t!==TD){TD=t;U.dir="";draw()}}});
 show(location.hash.slice(1)||"menu");
 if(window.CLM)CLM.vigilar(function(){if(cmPull())draw()});
+/* Base LuiLab: hoja i, PIN, tema, fecha y hora estándar */
+if(window.LL)LL.config({version:VER,
+ acerca:"Registra tu rutina de gimnasio, kilos, descansos, peso, medidas y plan de trote. Todo queda en este equipo.",
+ ayuda:function(){return HELP[U.scr]||""},
+ respaldar:function(){dl()},restaurar:function(){pickRestore()},ultimoRespaldo:function(){return S.bk}});
 </script>
 </body>
 </html>

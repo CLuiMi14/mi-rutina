@@ -1,0 +1,118 @@
+/* Base LuiLab v1.0 — estilos comunes (mismo archivo en todas las apps).
+   Cada app conserva su paleta (acento, fondos, dashboards). Aquí solo va lo que se unificó:
+   letra Roboto, texto marino, texto secundario gris, verde/amarillo/rojo de estado y forma de botones. */
+@font-face{font-family:'LLRoboto';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/roboto-latin.woff2) format('woff2')}
+
+:root{
+  --ll-letra:'LLRoboto',Roboto,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ll-texto:#14213D;--ll-texto2:#5A6378;
+  --ll-ok:#1E7B4F;--ll-ok-fondo:#E3F2E8;
+  --ll-aviso:#E0A100;--ll-aviso-texto:#7A5300;--ll-aviso-fondo:#FFF3D6;
+  --ll-error:#B3261E;--ll-error-fondo:#FBE4E2;
+  --ll-sup:#FFFFFF;--ll-borde:#D9D4C7;--ll-suave:#EEEAE0;--ll-velo:rgba(20,33,61,.45);
+  --ll-acento:var(--ac,#14213D);--ll-acento-txt:#FFFFFF;
+  --ll-radio:12px;--ll-alto:46px;
+}
+:root[data-tema=oscuro]{
+  --ll-texto:#ECEBE6;--ll-texto2:#B4B2A9;
+  --ll-ok:#7FCB9C;--ll-ok-fondo:#17301F;
+  --ll-aviso:#F2C14E;--ll-aviso-texto:#F2C14E;--ll-aviso-fondo:#33280F;
+  --ll-error:#F28B82;--ll-error-fondo:#3A1B1B;
+  --ll-sup:#1F1F1D;--ll-borde:#3A3935;--ll-suave:#2A2926;--ll-velo:rgba(0,0,0,.6);--ll-acento-txt:#111;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root[data-tema=auto]{
+  --ll-texto:#ECEBE6;--ll-texto2:#B4B2A9;
+  --ll-ok:#7FCB9C;--ll-ok-fondo:#17301F;
+  --ll-aviso:#F2C14E;--ll-aviso-texto:#F2C14E;--ll-aviso-fondo:#33280F;
+  --ll-error:#F28B82;--ll-error-fondo:#3A1B1B;
+  --ll-sup:#1F1F1D;--ll-borde:#3A3935;--ll-suave:#2A2926;--ll-velo:rgba(0,0,0,.6);--ll-acento-txt:#111;
+  color-scheme:dark;
+}}
+
+/* Bloqueo con PIN: nada de la app se ve hasta desbloquear */
+html.ll-bloq body>*:not(.ll-pin):not(.ll-capa):not(.ll-toast){visibility:hidden}
+
+/* Campos de fecha y hora */
+input.ll-fecha,input.ll-hora{background-repeat:no-repeat;background-position:right 8px center;background-size:18px 18px;padding-right:32px!important;font-variant-numeric:tabular-nums}
+input.ll-fecha{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A6378' stroke-width='2' stroke-linecap='round'%3E%3Crect x='4' y='5' width='16' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M4 11h16'/%3E%3C/svg%3E")}
+input.ll-hora{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A6378' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");cursor:pointer;background-size:13px 13px;background-position:right 4px center;padding-right:19px!important}
+input.ll-hora:read-only{caret-color:transparent}
+input.ll-mal{border-color:var(--ll-error)!important;outline:2px solid var(--ll-error);outline-offset:0}
+
+/* Capas: hoja (desde abajo) y diálogo (centrado) */
+.ll-capa{position:fixed;inset:0;z-index:1000;background:var(--ll-velo);display:flex;align-items:flex-end;justify-content:center;font-family:var(--ll-letra);color:var(--ll-texto)}
+.ll-capa.ll-dialogo{align-items:center;padding:12px}
+.ll-caja{background:var(--ll-sup);color:var(--ll-texto);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.25);animation:ll-sube .2s ease-out}
+.ll-dialogo .ll-caja{border-radius:18px;max-width:380px;padding:16px}
+@keyframes ll-sube{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.ll-caja{animation:none}}
+.ll-caja h2{font-size:20px;margin:0}.ll-caja h3{font-size:16px;margin:0 0 6px}.ll-caja p{margin:6px 0;font-size:14px;line-height:1.4}
+
+/* Botones comunes */
+.ll-bot{font:inherit;font-size:15px;font-weight:600;min-height:var(--ll-alto);padding:0 14px;border-radius:var(--ll-radio);cursor:pointer;flex:1;border:2px solid transparent}
+.ll-pri{background:var(--ll-acento);color:var(--ll-acento-txt);border-color:var(--ll-acento)}
+.ll-sec{background:var(--ll-sup);color:var(--ll-texto);border-color:var(--ll-texto)}
+.ll-rojo{background:var(--ll-error);color:#fff;border-color:var(--ll-error)}
+.ll-chico{flex:0 0 auto;font-size:13px;padding:0 10px}
+.ll-bot:disabled{background:var(--ll-suave);color:var(--ll-texto2);border-color:var(--ll-suave)}
+.ll-bot-ic{font:inherit;font-size:20px;min-width:44px;min-height:44px;border-radius:var(--ll-radio);border:1px solid var(--ll-borde);background:var(--ll-sup);color:var(--ll-texto);cursor:pointer}
+.ll-enlace{font:inherit;background:none;border:0;color:var(--ll-acento);font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px}
+.ll-fila-bot{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ll-bot:focus-visible,.ll-bot-ic:focus-visible,.ll-cal-grilla button:focus-visible{outline:3px solid var(--ll-acento);outline-offset:2px}
+
+/* Botón i estándar (arriba a la derecha) */
+.ll-i{width:42px;height:42px;min-width:42px;min-height:42px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;font:700 18px/1 var(--ll-letra);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+
+/* Avisos cortos abajo */
+.ll-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:1100;max-width:min(92vw,480px);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--ll-radio);font:14px/1.35 var(--ll-letra);box-shadow:0 4px 18px rgba(0,0,0,.2);border-left:5px solid}
+.ll-toast.ll-ok{background:var(--ll-ok-fondo);color:var(--ll-ok);border-color:var(--ll-ok)}
+.ll-toast.ll-aviso{background:var(--ll-aviso-fondo);color:var(--ll-aviso-texto);border-color:var(--ll-aviso)}
+.ll-toast.ll-error{background:var(--ll-error-fondo);color:var(--ll-error);border-color:var(--ll-error)}
+.ll-toast button{font:inherit;font-weight:700;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;min-height:36px}
+.ll-suave{color:var(--ll-texto2)}.ll-error-txt{color:var(--ll-error);font-weight:500}.ll-aviso-txt{color:var(--ll-aviso-texto);font-weight:500}
+
+/* Calendario */
+.ll-cal-cab{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.ll-cal-cab select{flex:1;min-width:0;height:44px;font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--ll-borde);background:var(--ll-sup);color:var(--ll-texto);padding:0 6px}
+.ll-cal-grilla{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.ll-cal-dia{font-size:12px;color:var(--ll-texto2);padding:4px 0}
+.ll-cal-grilla button{font:inherit;font-size:15px;height:42px;border-radius:50%;border:0;background:transparent;color:var(--ll-texto);cursor:pointer}
+.ll-cal-grilla button.ll-hoy{border:2px solid var(--ll-acento)}
+.ll-cal-grilla button.ll-sel{background:var(--ll-texto);color:var(--ll-sup);font-weight:700}
+.ll-cal-grilla button:disabled{opacity:.3}
+
+/* Reloj R2 */
+.ll-rel-cab{display:flex;justify-content:center;align-items:center;gap:2px;font-size:44px;font-weight:300}
+.ll-rel-n{font:inherit;font-size:44px;font-variant-numeric:tabular-nums;border:0;border-radius:12px;padding:0 8px;background:transparent;color:var(--ll-texto2);cursor:pointer}
+.ll-rel-n.ll-act{background:var(--ll-suave);color:var(--ll-texto);font-weight:600}
+.ll-rel-paso{text-align:center;font-size:13px;color:var(--ll-texto2);margin:2px 0 6px}
+.ll-rel-dial{display:block;width:min(78vw,280px);height:auto;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.ll-rel-fondo{fill:var(--ll-suave)}
+.ll-rel-aguja{stroke:var(--ll-acento);stroke-width:2}.ll-rel-centro,.ll-rel-sel{fill:var(--ll-acento)}
+.ll-rel-t{font:500 16px var(--ll-letra);fill:var(--ll-texto)}.ll-rel-t2{font:500 13px var(--ll-letra);fill:var(--ll-texto2)}
+.ll-rel-t.ll-on,.ll-rel-t2.ll-on{fill:var(--ll-acento-txt);font-weight:700}
+.ll-rel-pto{fill:var(--ll-texto2)}
+
+/* Pantalla de PIN */
+.ll-pin{position:fixed;inset:0;z-index:1050;background:var(--ll-sup);color:var(--ll-texto);font-family:var(--ll-letra);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;padding-top:calc(20px + env(safe-area-inset-top));overflow:auto}
+.ll-pin-arriba{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px}
+.ll-pin-tit{font-size:24px;font-weight:600}.ll-pin-sub{margin:6px 0 10px;color:var(--ll-texto2)}
+.ll-pin-vis{display:flex;align-items:center;gap:8px}
+.ll-pin-pts{font-size:28px;letter-spacing:6px;min-width:200px;text-align:center;font-variant-numeric:tabular-nums}.ll-pin-pts.ll-vacio{color:var(--ll-texto2)}
+.ll-pin-msg{min-height:22px;color:var(--ll-error);font-size:14px;margin:6px 0;text-align:center}
+.ll-pin-tec{display:grid;grid-template-columns:repeat(3,72px);gap:12px;margin:6px 0 10px}
+.ll-pin-tec button{font:inherit;font-size:26px;height:64px;border-radius:50%;border:1px solid var(--ll-borde);background:var(--ll-suave);color:var(--ll-texto);cursor:pointer}
+.ll-pin-tec button.ll-ok{background:var(--ll-acento);color:var(--ll-acento-txt);border-color:var(--ll-acento)}
+
+/* Hoja i */
+.ll-info-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ll-sec-i{border-top:1px solid var(--ll-borde);padding:12px 0}
+.ll-sec-i .clm{margin:0;padding:0;border:0}.ll-sec-i .clm h3{display:none}
+.ll-campo{display:block;margin:8px 0}.ll-campo span{display:block;font-size:13px;color:var(--ll-texto2);margin-bottom:3px}
+.ll-campo input{width:100%;height:46px;font:inherit;font-size:20px;letter-spacing:4px;border-radius:10px;border:1px solid var(--ll-borde);background:var(--ll-sup);color:var(--ll-texto);padding:0 10px;box-sizing:border-box}
+.ll-seg{display:flex;border:1px solid var(--ll-borde);border-radius:var(--ll-radio);overflow:hidden}
+.ll-seg button{flex:1;font:inherit;font-size:14px;min-height:44px;border:0;background:var(--ll-sup);color:var(--ll-texto);cursor:pointer}
+.ll-seg button+button{border-left:1px solid var(--ll-borde)}
+.ll-seg button.ll-on{background:var(--ll-texto);color:var(--ll-sup);font-weight:600}
+.ll-firma{font-size:12px;color:var(--ll-texto2);text-align:center;margin-top:8px}
