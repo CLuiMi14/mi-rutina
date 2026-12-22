@@ -44,7 +44,7 @@
 
   /* ---------------- pantalla ---------------- */
   var KC = 'rutina_correr_cfg', KT = 'rutina_correr_tmp';
-  var Z = null, R = null, el = null, ac = null, wl = null, tmr = null, snapT = 0;
+  var ABR = {}, Z = null, R = null, el = null, ac = null, wl = null, tmr = null, snapT = 0;
 
   function cargar() { var d = { tipo: 'C', med: 'km', meta: 3, run: 4, walk: 1, cada: 1, que: 'ambos', son: 'pitido', vol: 'medio', vib: 1, cuenta: 1 }; try { var o = JSON.parse(localStorage.getItem(KC) || '{}'); for (var k in o) if (k in d) d[k] = o[k]; } catch (e) { } return d; }
   function guardarCfg() { try { localStorage.setItem(KC, JSON.stringify(Z)); } catch (e) { } }
@@ -52,6 +52,7 @@
   function tmpDel() { try { localStorage.removeItem(KT); } catch (e) { } }
   function $(id) { return document.getElementById(id); }
   function chip(k, v, txt, cur) { return '<button onclick="CR.set(\'' + k + '\',' + (typeof v == 'string' ? '\'' + v + '\'' : v) + ')" class="chip' + (cur === v ? ' on' : '') + '" style="flex:1;min-width:84px;">' + txt + '</button>'; }
+  function acc(k, tit, res, cuerpo) { var a = ABR[k]; return '<div style="border:1px solid var(--border-strong);border-radius:10px;margin-top:10px;"><button onclick="CR.abre(\'' + k + '\')" aria-expanded="' + (a ? 'true' : 'false') + '" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 12px;"><span style="flex:1;"><span style="display:block;font-size:14px;font-weight:500;">' + tit + '</span><span style="display:block;font-size:12px;color:var(--text-secondary);">' + res + '</span></span><span style="font-size:18px;color:var(--ac);">' + (a ? '▴' : '▾') + '</span></button>' + (a ? '<div style="padding:0 12px 12px;">' + cuerpo + '</div>' : '') + '</div>'; }
   function sec(t) { return '<div style="font-size:13px;color:var(--text-secondary);margin:14px 0 6px;">' + t + '</div>'; }
   function inp(id, val, lab) { return '<div style="flex:1;"><label class="fl" for="' + id + '" style="margin-top:0;">' + lab + '</label><input id="' + id + '" type="text" inputmode="decimal" value="' + nm(val) + '" onchange="CR.num(\'' + id + '\')" style="width:100%;"></div>'; }
   function frame(inner) { if (!el) { el = document.createElement('div'); el.id = 'cr'; el.style.cssText = 'position:fixed;inset:0;z-index:900;background:var(--page);color:var(--text-primary);overflow:auto;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 18px);font-family:inherit;'; document.body.appendChild(el); } el.innerHTML = '<div style="max-width:560px;margin:0 auto;">' + inner + '</div>'; }
@@ -65,11 +66,11 @@
     if (Z.tipo == 'I') h += sec('Intervalos (minutos)') + '<div style="display:flex;gap:8px;">' + inp('zr', Z.run, 'Correr') + inp('zw', Z.walk, 'Caminar') + '</div>';
     h += sec('Cómo medir la carrera') + '<div style="display:flex;gap:6px;">' + chip('med', 'km', 'Por km', Z.med) + chip('med', 'min', 'Por tiempo', Z.med) + chip('med', 'no', 'Sin meta', Z.med) + '</div>';
     if (Z.med != 'no') h += '<div style="display:flex;gap:8px;margin-top:6px;">' + inp('zm', Z.meta, Z.med == 'km' ? 'Meta (km)' : 'Meta (minutos)') + '</div>';
-    h += sec('Aviso de voz con tu avance') + '<div style="display:flex;gap:6px;">' + chip('cada', 0, 'Sin aviso', Z.cada) + chip('cada', 1, 'Cada 1 km', Z.cada) + chip('cada', 2, 'Cada 2 km', Z.cada) + '</div>';
-    if (Z.cada) h += '<div style="display:flex;gap:6px;margin-top:6px;">' + chip('que', 'km', 'Kilómetro', Z.que) + chip('que', 'tiempo', 'Tiempo', Z.que) + chip('que', 'ambos', 'Ambos', Z.que) + '</div>';
-    h += sec('Sonido del cambio de intervalo') + '<div style="display:flex;gap:6px;">' + chip('son', 'pitido', 'Pitido', Z.son) + chip('son', 'campana', 'Campana', Z.son) + chip('son', 'voz', 'Voz', Z.son) + '</div>';
-    h += sec('Volumen de los avisos') + '<div style="display:flex;gap:6px;">' + chip('vol', 'bajo', 'Bajo', Z.vol) + chip('vol', 'medio', 'Medio', Z.vol) + chip('vol', 'alto', 'Alto', Z.vol) + '</div><button onclick="CR.probar()" style="width:100%;height:42px;margin-top:6px;">Probar sonido y voz</button>';
-    h += sec('Extras') + '<div style="display:flex;gap:6px;">' + chip('vib', 1, 'Vibración: sí', Z.vib) + chip('vib', 0, 'Vibración: no', Z.vib) + '</div><div style="display:flex;gap:6px;margin-top:6px;">' + chip('cuenta', 1, 'Cuenta 3-2-1: sí', Z.cuenta) + chip('cuenta', 0, 'Cuenta 3-2-1: no', Z.cuenta) + '</div>';
+    var rv = Z.cada ? 'Cada ' + Z.cada + ' km · ' + { km: 'kilómetro', tiempo: 'tiempo', ambos: 'km y tiempo' }[Z.que] : 'Sin aviso';
+    h += acc('voz', 'Aviso de voz con tu avance', rv, '<div style="display:flex;gap:6px;">' + chip('cada', 0, 'Sin aviso', Z.cada) + chip('cada', 1, 'Cada 1 km', Z.cada) + chip('cada', 2, 'Cada 2 km', Z.cada) + '</div>' + (Z.cada ? '<div style="display:flex;gap:6px;margin-top:6px;">' + chip('que', 'km', 'Kilómetro', Z.que) + chip('que', 'tiempo', 'Tiempo', Z.que) + chip('que', 'ambos', 'Ambos', Z.que) + '</div>' : ''));
+    h += acc('son', 'Sonido del cambio de intervalo', { pitido: 'Pitido', campana: 'Campana', voz: 'Voz' }[Z.son], '<div style="display:flex;gap:6px;">' + chip('son', 'pitido', 'Pitido', Z.son) + chip('son', 'campana', 'Campana', Z.son) + chip('son', 'voz', 'Voz', Z.son) + '</div>');
+    h += acc('vol', 'Volumen de los avisos', { bajo: 'Bajo', medio: 'Medio', alto: 'Alto' }[Z.vol], '<div style="display:flex;gap:6px;">' + chip('vol', 'bajo', 'Bajo', Z.vol) + chip('vol', 'medio', 'Medio', Z.vol) + chip('vol', 'alto', 'Alto', Z.vol) + '</div><button onclick="CR.probar()" style="width:100%;height:42px;margin-top:6px;">Probar sonido y voz</button>');
+    h += acc('ext', 'Extras', 'Vibración ' + (Z.vib ? 'sí' : 'no') + ' · Cuenta 3-2-1 ' + (Z.cuenta ? 'sí' : 'no'), '<div style="display:flex;gap:6px;">' + chip('vib', 1, 'Vibración: sí', Z.vib) + chip('vib', 0, 'Vibración: no', Z.vib) + '</div><div style="display:flex;gap:6px;margin-top:6px;">' + chip('cuenta', 1, 'Cuenta 3-2-1: sí', Z.cuenta) + chip('cuenta', 0, 'Cuenta 3-2-1: no', Z.cuenta) + '</div>');
     h += '<div style="font-size:12px;color:var(--text-muted);margin-top:12px;line-height:1.45;">La pantalla queda encendida sola. Si la bloqueas o cambias de app, el navegador puede pausar el GPS y los sonidos (se arregla con la versión APK). El volumen es solo de los avisos: tu música no baja sola, súbelos si vas con audífonos y música.</div>';
     h += '<button onclick="CR.empezar()" class="on" style="width:100%;height:56px;margin-top:14px;font-size:18px;font-weight:500;">' + I('run') + ' Empezar</button><div id="zerr" style="font-size:12px;color:var(--text-danger);margin-top:6px;"></div>';
     frame(h);
@@ -198,6 +199,7 @@
     },
     set: function (k, v) { Z[k] = v; if (k == 'tipo') { if (v == 'I') { Z.med = 'no'; } else if (Z.med == 'no') { Z.med = 'km'; Z.meta = 3; } } if (k == 'med' && v != 'no') { Z.meta = v == 'km' ? (Z.meta > 0 && Z.meta <= 60 ? Z.meta : 3) : 30; if (v == 'min' && Z.meta < 10) Z.meta = 30; if (v == 'km' && Z.meta > 42) Z.meta = 5; } guardarCfg(); pSetup(); },
     num: function (id) { var e = $(id), n = num(e.value); if (isNaN(n) || n <= 0) { e.value = nm({ zr: Z.run, zw: Z.walk, zm: Z.meta }[id]); return; } if (id == 'zr') Z.run = n; else if (id == 'zw') Z.walk = n; else Z.meta = n; guardarCfg(); },
+    abre: function (k) { ABR[k] = !ABR[k]; pSetup(); },
     probar: probar, empezar: empezar, pausa: pausa, terminar: terminar, bloquear: bloquear, guardar: guardar, descartar: descartar, cerrar: cerrar,
     recuperar: function () { var t = tmpGet(); if (t) pResumen(t); },
     descartarTmp: function () { tmpDel(); pSetup(); }
