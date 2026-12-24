@@ -44,7 +44,7 @@
 
   /* ---------------- pantalla ---------------- */
   var KC = 'rutina_correr_cfg', KT = 'rutina_correr_tmp';
-  var ABR = {}, Z = null, R = null, el = null, ac = null, wl = null, tmr = null, snapT = 0;
+  var N = root.AndroidRun || null, ABR = {}, Z = null, R = null, el = null, ac = null, wl = null, tmr = null, snapT = 0;
 
   function cargar() { var d = { tipo: 'C', med: 'km', meta: 3, run: 4, walk: 1, cada: 1, que: 'ambos', son: 'pitido', vol: 'medio', vib: 1, cuenta: 1 }; try { var o = JSON.parse(localStorage.getItem(KC) || '{}'); for (var k in o) if (k in d) d[k] = o[k]; } catch (e) { } return d; }
   function guardarCfg() { try { localStorage.setItem(KC, JSON.stringify(Z)); } catch (e) { } }
@@ -71,7 +71,7 @@
     h += acc('son', 'Sonido del cambio de intervalo', { pitido: 'Pitido', campana: 'Campana', voz: 'Voz' }[Z.son], '<div style="display:flex;gap:6px;">' + chip('son', 'pitido', 'Pitido', Z.son) + chip('son', 'campana', 'Campana', Z.son) + chip('son', 'voz', 'Voz', Z.son) + '</div>');
     h += acc('vol', 'Volumen de los avisos', { bajo: 'Bajo', medio: 'Medio', alto: 'Alto' }[Z.vol], '<div style="display:flex;gap:6px;">' + chip('vol', 'bajo', 'Bajo', Z.vol) + chip('vol', 'medio', 'Medio', Z.vol) + chip('vol', 'alto', 'Alto', Z.vol) + '</div><button onclick="CR.probar()" style="width:100%;height:42px;margin-top:6px;">Probar sonido y voz</button>');
     h += acc('ext', 'Extras', 'Vibración ' + (Z.vib ? 'sí' : 'no') + ' · Cuenta 3-2-1 ' + (Z.cuenta ? 'sí' : 'no'), '<div style="display:flex;gap:6px;">' + chip('vib', 1, 'Vibración: sí', Z.vib) + chip('vib', 0, 'Vibración: no', Z.vib) + '</div><div style="display:flex;gap:6px;margin-top:6px;">' + chip('cuenta', 1, 'Cuenta 3-2-1: sí', Z.cuenta) + chip('cuenta', 0, 'Cuenta 3-2-1: no', Z.cuenta) + '</div>');
-    h += '<div style="font-size:12px;color:var(--text-muted);margin-top:12px;line-height:1.45;">La pantalla queda encendida sola. Si la bloqueas o cambias de app, el navegador puede pausar el GPS y los sonidos (se arregla con la versión APK). El volumen es solo de los avisos: tu música no baja sola, súbelos si vas con audífonos y música.</div>';
+    h += '<div style="font-size:12px;color:var(--text-muted);margin-top:12px;line-height:1.45;">' + (N ? 'Puedes bloquear la pantalla: la app sigue midiendo y avisando. Tu música baja un momento cuando suena un aviso.' : 'La pantalla queda encendida sola. Si la bloqueas o cambias de app, el navegador puede pausar el GPS y los sonidos (se arregla con la versión APK). El volumen es solo de los avisos: tu música no baja sola, súbelos si vas con audífonos y música.') + '</div>';
     h += '<button onclick="CR.empezar()" class="on" style="width:100%;height:56px;margin-top:14px;font-size:18px;font-weight:500;">' + I('run') + ' Empezar</button><div id="zerr" style="font-size:12px;color:var(--text-danger);margin-top:6px;"></div>';
     frame(h);
   }
@@ -79,11 +79,12 @@
   /* ---------- audio ---------- */
   function audio() { try { if (!ac) { var A = root.AudioContext || root.webkitAudioContext; if (A) ac = new A(); } if (ac && ac.state == 'suspended') ac.resume(); } catch (e) { } return ac; }
   function tono(f, dur, tipo, g, ret, parc) {
-    var c = audio(); if (!c) return; var t = c.currentTime + (ret || 0), v = (L.VOL[Z.vol] || 0.6) * (g || 0.6);
+    var v = (L.VOL[Z.vol] || 0.6) * (g || 0.6); if (N) { try { N.tono(f, dur, v, ret || 0, (parc || [1]).join(',')); } catch (e) { } return; }
+    var c = audio(); if (!c) return; var t = c.currentTime + (ret || 0);
     (parc || [1]).forEach(function (m, i) { var o = c.createOscillator(), gn = c.createGain(); o.type = tipo; o.frequency.value = f * m; gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(Math.max(0.0002, v / (i + 1)), t + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t + dur + 0.05); });
   }
-  function hablar(txt) { try { var s = root.speechSynthesis; if (!s) return; var u = new SpeechSynthesisUtterance(txt); u.lang = 'es-CL'; u.volume = L.VOL[Z.vol] || 0.6; u.rate = 1; s.speak(u); } catch (e) { } }
-  function vibra(p) { if (Z.vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { } }
+  function hablar(txt) { if (N) { try { N.hablar(txt, L.VOL[Z.vol] || 0.6); } catch (e) { } return; } try { var s = root.speechSynthesis; if (!s) return; var u = new SpeechSynthesisUtterance(txt); u.lang = 'es-CL'; u.volume = L.VOL[Z.vol] || 0.6; u.rate = 1; s.speak(u); } catch (e) { } }
+  function vibra(p) { if (N) { if (Z.vib) try { N.vibra(p.join(',')); } catch (e) { } return; } if (Z.vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { } }
   /* correr = señal doble aguda; caminar = señal única grave */
   function aviso(f) {
     var run = f == 'correr';
@@ -104,8 +105,8 @@
     if (Z.med != 'no' && !(Z.meta > 0)) { if (e) e.textContent = 'Indica la meta o elige «Sin meta».'; return; }
     guardarCfg(); audio(); pantallaOn();
     R = { d: hoy(), acum: 0, t0: null, m: 0, prev: null, win: [], gps: 'busca', acc: null, fase: null, cruz: 0, metaOk: 0, oculto: 0, ocultoDesde: 0, pausa: 0, fin: 0, lock: 0, wl: 1 };
-    if (navigator.geolocation) { try { R.wid = navigator.geolocation.watchPosition(onPos, onPosErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }); } catch (x) { R.gps = 'no'; } } else R.gps = 'no';
-    document.addEventListener('visibilitychange', vis);
+    if (N) { try { N.start(); } catch (x) { R.gps = 'no'; } } else if (navigator.geolocation) { try { R.wid = navigator.geolocation.watchPosition(onPos, onPosErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }); } catch (x) { R.gps = 'no'; } } else R.gps = 'no';
+    if (!N) document.addEventListener('visibilitychange', vis);
     if (Z.cuenta) cuenta(3); else arrancar();
   }
   function cuenta(n) {
@@ -163,7 +164,7 @@
     confT = 0; var t = Math.round(ms() / 1000); R.fin = 1; limpiar(); try { localStorage.setItem(KT, JSON.stringify({ d: R.d, t: Z.tipo, m: R.m, s: t })); } catch (e) { }
     pResumen({ d: R.d, t: Z.tipo, m: R.m, s: t });
   }
-  function limpiar() { clearInterval(tmr); try { if (R && R.wid != null) navigator.geolocation.clearWatch(R.wid); } catch (e) { } document.removeEventListener('visibilitychange', vis); pantallaOff(); try { root.speechSynthesis && root.speechSynthesis.cancel(); } catch (e) { } }
+  function limpiar() { clearInterval(tmr); if (N) { try { N.stop(); } catch (e) { } } try { if (R && R.wid != null) navigator.geolocation.clearWatch(R.wid); } catch (e) { } document.removeEventListener('visibilitychange', vis); pantallaOff(); try { root.speechSynthesis && root.speechSynthesis.cancel(); } catch (e) { } }
   function bloquear() {
     var d = document.createElement('div'); d.id = 'crl'; d.style.cssText = 'position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;touch-action:none;user-select:none;';
     d.innerHTML = '<div id="crlt" style="font-size:56px;font-weight:700;">0:00</div><div style="margin:8px 0 24px;font-size:14px;">Toque bloqueado</div><button id="crlb" style="width:240px;height:64px;border-radius:32px;font-size:16px;">Mantén 2 s para desbloquear</button>'; document.body.appendChild(d);
@@ -192,9 +193,13 @@
   function descartar() { var b = $('xd'); if (!dscT) { dscT = 1; if (b) { b.textContent = '¿Seguro? Se pierde. Toca otra vez'; b.style.borderColor = 'var(--text-danger)'; } setTimeout(function () { dscT = 0; var q = $('xd'); if (q) { q.textContent = 'Descartar corrida'; q.style.borderColor = ''; } }, 3500); return; } dscT = 0; tmpDel(); cerrar(); }
   function cerrar() { limpiar(); R = null; if (el) { el.remove(); el = null; } var l = $('crl'); if (l) l.remove(); }
 
+  function nativePos(lat, lon, acc, t) { onPos({ coords: { latitude: lat, longitude: lon, accuracy: acc }, timestamp: t }); }
   root.CR = {
+    nativePos: nativePos, nativeTick: function () { tick(); },
+    nativeGpsError: function () { if (R) { R.gps = 'no'; R.gpsMsg = 'GPS apagado o sin permiso de ubicación'; } },
     abrir: function () {
       Z = cargar(); var p = planDef(); if (p) { Z.tipo = p.k; if (p.k == 'I') { Z.med = 'no'; } else { Z.med = 'km'; Z.meta = p.km; } } else if (Z.tipo == 'I' && Z.med == 'no') { Z.med = 'min'; Z.meta = 30; }
+      if (N) try { N.permisos(); } catch (e) { }
       pSetup();
     },
     set: function (k, v) { Z[k] = v; if (k == 'tipo') { if (v == 'I') { Z.med = 'no'; } else if (Z.med == 'no') { Z.med = 'km'; Z.meta = 3; } } if (k == 'med' && v != 'no') { Z.meta = v == 'km' ? (Z.meta > 0 && Z.meta <= 60 ? Z.meta : 3) : 30; if (v == 'min' && Z.meta < 10) Z.meta = 30; if (v == 'km' && Z.meta > 42) Z.meta = 5; } guardarCfg(); pSetup(); },
