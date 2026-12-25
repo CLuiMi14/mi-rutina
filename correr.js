@@ -62,6 +62,7 @@
   function pSetup() {
     var tmp = tmpGet(), h = '<div style="display:flex;align-items:center;gap:8px;"><button onclick="CR.cerrar()" aria-label="Volver" style="width:46px;height:44px;font-size:18px;">‹</button><span style="font-size:20px;font-weight:500;">Correr ahora</span></div>';
     if (tmp) h += '<div style="border:1px solid var(--border-warning,#c98a00);background:var(--bg-warning,#fff4d6);border-radius:8px;padding:10px;margin-top:10px;font-size:13px;">Quedó una corrida sin guardar: ' + nm(Math.round(tmp.m / 10) / 100) + ' km en ' + L.fmt(tmp.s) + '.<div style="display:flex;gap:6px;margin-top:6px;"><button onclick="CR.recuperar()" class="on" style="flex:1;height:42px;">Revisar y guardar</button><button onclick="CR.descartarTmp()" style="flex:1;height:42px;">Descartar</button></div></div>';
+    h += '<div style="font-size:12px;color:var(--text-secondary);margin-top:8px;">Información general, no reemplaza a un médico. Si sientes dolor o mareo, detente.</div>';
     h += sec('Tipo de carrera') + '<div style="display:flex;gap:6px;">' + chip('tipo', 'I', 'Intervalos', Z.tipo) + chip('tipo', 'C', 'Continua', Z.tipo) + chip('tipo', 'L', 'Larga', Z.tipo) + '</div>';
     if (Z.tipo == 'I') h += sec('Intervalos (minutos)') + '<div style="display:flex;gap:8px;">' + inp('zr', Z.run, 'Correr') + inp('zw', Z.walk, 'Caminar') + '</div>';
     h += sec('Cómo medir la carrera') + '<div style="display:flex;gap:6px;">' + chip('med', 'km', 'Por km', Z.med) + chip('med', 'min', 'Por tiempo', Z.med) + chip('med', 'no', 'Sin meta', Z.med) + '</div>';

@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#185FA5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=6">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=6">
-<link rel="apple-touch-icon" href="icon-192.png?v=6">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=7">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=7">
+<link rel="apple-touch-icon" href="icon-192.png?v=7">
 <link rel="stylesheet" href="luilab-base.css?v=1">
 <script>window.LL_CONF={prefijo:"rutina_",app:"Mi rutina"}</script>
 <script src="luilab-base.js?v=1"></script>
@@ -114,13 +114,13 @@ function mon(s){return ad(s,-((dow(s)+6)%7))}
 function lbl(s){var p=s.split("-");return +p[2]+" "+MES[+p[1]-1]}
 function lbly(s){var p=s.split("-");return +p[2]+" "+MES[+p[1]-1]+" "+p[0]}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
-function nm(v){return String(v).replace(".",",")}
+function nm(v){var t=String(v);if(window.LL&&LL.fmt&&/^-?\d+(\.\d+)?$/.test(t))return LL.fmt(parseFloat(t),2);return t.replace(".",",")}
 function num(v){return parseFloat(String(v).replace(",","."))}
 function days(a,b){return Math.round((ms(b)-ms(a))/864e5)}
 var TD=hoy();
 
 /* ---------- datos y guardado (doble copia) ---------- */
-var KEY="rutina_v2",OLD="rutina_v1",VER="2.5";
+var KEY="rutina_v2",OLD="rutina_v1",VER="2.6";
 function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",nac:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],cad:[],tm:{},asg:{},runs:[],plan:null,cr:{},ov:{},wk:{},snap:{},pt:[],cx:[],al:{},sy:null}}
 /* Limpieza de datos: todo lo que entra (memoria, respaldo, archivo compartido, deshacer) se revisa aquí. Evita que un archivo manipulado ejecute código o rompa la app. */
 function sane(o){var ob=function(x){return x&&typeof x=="object"&&!Array.isArray(x)?x:{}},ar=function(x){return Array.isArray(x)?x:[]},
@@ -658,7 +658,7 @@ act:"<b>Tipo de actividad.</b> Elige tu deporte: cambia los ejercicios sugeridos
 peso:"<b>Peso.</b> Agrega pesajes con fecha. La línea azul es una proyección según tu ingesta y la verde es tu meta. Con el lápiz editas un registro. Editar o borrar un registro lo cambia también en AyuNova y Calorías.",
 rut:"<b>Rutina.</b> Marca el cuadro al terminar un ejercicio. Toca el reloj para iniciar el descanso. El lápiz edita nombre, kilos, series, repeticiones y descanso. <b>Organizar</b> mueve ejercicios entre Rutina y Opcionales; <b>+ Propio</b> crea uno nuevo.",
 det:"<b>Ejercicio.</b> Muestra cómo se hace y el historial de kilos. Puedes ver la imagen animada o solo el inicio y el final.",
-trote:"<b>Trote.</b> Arriba ves la corrida que toca hoy. <b>Correr ahora</b> mide tu corrida con cronómetro, GPS, intervalos y avisos de voz, y la guarda al terminar. <b>Registrar corrida</b> te lleva al formulario. En <b>Plan completo</b> puedes editar las semanas, e <b>Importar plan</b> acepta un plan nuevo pegado desde el chat.",
+trote:"<b>Trote.</b> Información general, no reemplaza a un médico: si sientes dolor o mareo, para. Arriba ves la corrida que toca hoy. <b>Correr ahora</b> mide tu corrida con cronómetro, GPS, intervalos y avisos de voz, y la guarda al terminar. <b>Registrar corrida</b> te lleva al formulario. En <b>Plan completo</b> puedes editar las semanas, e <b>Importar plan</b> acepta un plan nuevo pegado desde el chat.",
 cal:"<b>Calendario.</b> Toca un día para ver qué hiciste. Puedes marcar gimnasio en días pasados, registrar corridas y partidos, y editar los partidos con el lápiz."};
 function hlpBtn(){return '<button class="ll-i" onclick="LL.info()" aria-label="Información y ayuda" style="margin-left:auto;">i</button>'}
 function hlpPanel(){return U.help?'<div class="hlp" role="note">'+(HELP[U.scr]||"")+'</div>':''}
@@ -773,7 +773,8 @@ show(location.hash.slice(1)||"menu");
 if(window.CLM)CLM.vigilar(function(){if(cmPull())draw()});
 /* Base LuiLab: hoja i, PIN, tema, fecha y hora estándar */
 if(window.LL)LL.config({version:VER,
- acerca:"Registra tu rutina de gimnasio, kilos, descansos, peso, medidas y plan de trote. Todo queda en este equipo.",
+ acerca:"Registra tu rutina de gimnasio, kilos, descansos, peso, medidas y plan de trote. Todo queda en este equipo. Es solo informativa y no reemplaza la indicación de un médico ni de un profesional del ejercicio.",
+ privacidad:"Tus datos se guardan solo en este equipo y no se envían a ningún servidor. Correr ahora usa el GPS solo mientras corres; la ruta no se guarda ni se comparte, solo la distancia y el tiempo. Los respaldos quedan donde tú los guardes.",
  ayuda:function(){return HELP[U.scr]||""},
  respaldar:function(){dl()},restaurar:function(){pickRestore()},ultimoRespaldo:function(){return S.bk}});
 </script>
