@@ -652,9 +652,9 @@ function vCal(){if(!U.cm)U.cm=TD.slice(0,7);var y=+U.cm.slice(0,4),m=+U.cm.slice
  return h}
 
 /* ---------- navegación ---------- */
-var ORD={menu:0,datos:1,act:1,peso:1,rut:1,les:1,trote:1,cal:1,det:2},SCR=["menu","datos","act","peso","rut","les","trote","cal","det"];
+var ORD={menu:0,datos:1,act:1,peso:1,rut:1,les:1,trote:1,cal:1,det:2,kdet:2},SCR=["menu","datos","act","peso","rut","les","trote","cal","det","kdet"];
 function go(s){if(location.hash!=="#"+s){location.hash=s;return}show(s)}
-function show(s){if(SCR.indexOf(s)<0)s="menu";if(s=="det"&&U.det==null)s="rut";U.dir=ORD[s]>=ORD[U.scr]?"fwd":"back";if(s==U.scr)U.dir="";U.scr=s;U.help=0;U.nx=null;U.pd=null;U.pe="";U.cxd=null;U.cc=null;U.msg=s=="menu"?U.msg:"";U.err="";U.dmsg="";U.ed=null;U.cdel=null;U.ccdel=null;U.qdel=null;U.rpl=0;U.resT="";if(s!="trote"){U.qe=null;U.imp=0;U.impP=null;U.impE=""}if(s!="trote"&&s!="cal")U.qd=null;if(s!="rut"){U.edit=0;U.sel={}}draw();window.scrollTo(0,0)}
+function show(s){if(SCR.indexOf(s)<0)s="menu";if(s=="det"&&U.det==null)s="rut";if(s=="kdet"&&!U.kd)s="rut";U.dir=ORD[s]>=ORD[U.scr]?"fwd":"back";if(s==U.scr)U.dir="";U.scr=s;U.help=0;U.nx=null;U.pd=null;U.pe="";U.cxd=null;U.cc=null;U.msg=s=="menu"?U.msg:"";U.err="";U.dmsg="";U.ed=null;U.cdel=null;U.ccdel=null;U.qdel=null;U.rpl=0;U.resT="";if(s!="trote"){U.qe=null;U.imp=0;U.impP=null;U.impE=""}if(s!="trote"&&s!="cal")U.qd=null;if(s!="rut"){U.edit=0;U.sel={}}draw();window.scrollTo(0,0)}
 window.addEventListener("hashchange",function(){show(location.hash.slice(1)||"menu")});
 var HELP={menu:"<b>Menú.</b> Desde aquí entras a cada parte. Tus datos se guardan solo en este equipo, por eso haz un <b>respaldo</b> cada semana. Para juntar los datos de dos equipos usa <b>Restaurar → Combinar</b> o, en el computador, <b>Sincronizar</b>.",
 datos:"<b>Datos personales.</b> Sirven para el IMC y la proyección de peso. Cambia lo que quieras y toca <b>Guardar</b>. La cintura se mide a la altura del ombligo y la cadera en su parte más ancha. Peso, cintura, cadera y altura se comparten con AyuNova y Calorías en este teléfono: editar o borrar aquí lo cambia en las tres.",
@@ -769,7 +769,7 @@ OCY.forEach(function(q){var l=allO.filter(function(n){return ef(n).g==q&&!isD(n)
 if((S.log[TD]||[]).length||S.wk[TD])h+='<div style="margin-top:12px;padding:10px;border:1px solid var(--border-strong);border-radius:8px;"><div style="font-weight:500;">Kilocalorías estimadas hoy: ≈ '+kcDay()+' kcal</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Suma de los ejercicios que marcaste (rutina y opcionales) y la caminata. Estimación baja, con tu último peso ('+nm(lastW())+' kg). No incluye el trote.</div></div>';
 if(U.msg)h+='<div style="font-size:12px;color:var(--text-success);margin-top:8px;">'+U.msg+'</div>';
 return h}
-function draw(){TD=hoy();rebuild();B0=base();applyOv();bars();TM={};document.title=S.app;var a=document.getElementById("a"),s=U.scr;a.innerHTML=s=="datos"?vDatos():s=="act"?vAct():s=="peso"?vPeso():s=="rut"?vRut():s=="les"?vLes():s=="det"?vDet():s=="trote"?vTrote():s=="cal"?vCal():vMenu();if(s=="trote"){var qd=document.getElementById("qd");if(qd)qGym(qd.value)}
+function draw(){TD=hoy();rebuild();B0=base();applyOv();bars();TM={};document.title=S.app;var a=document.getElementById("a"),s=U.scr;a.innerHTML=s=="datos"?vDatos():s=="act"?vAct():s=="peso"?vPeso():s=="rut"?vRut():s=="les"?vLes():s=="kdet"?vKd():s=="det"?vDet():s=="trote"?vTrote():s=="cal"?vCal():vMenu();if(s=="trote"){var qd=document.getElementById("qd");if(qd)qGym(qd.value)}
 a.classList.remove("fwd","back");if(U.dir){void a.offsetWidth;a.classList.add(U.dir)}
 var tb=document.getElementById("tb");tb.innerHTML=tbar();document.body.classList.toggle("ht",!!U.T)}
 document.addEventListener("visibilitychange",function(){if(!document.hidden){if(cmOk()){CLM.marcar("mirutina");if(cmPull())draw()}var t=hoy();if(U.T){if(U.T.fin)wake(0);else wake(1)}tick();if(t!==TD){TD=t;U.dir="";draw()}}});

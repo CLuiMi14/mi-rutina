@@ -14,7 +14,39 @@ N:"Inclinación lateral suave|2|20 seg/lado|20|E;Retracción de mentón|3|10|30|
 H:"Rotación de cadera tumbado|2|10/lado|20|M;Puente de glúteo|3|12|30|F;Almeja con banda|3|15/lado|30|F;Estiramiento de flexores de cadera|2|30 seg|20|E",
 K:"Isométrico de cuádriceps|4|30 seg|30|F;Elevación de pierna recta|3|12|30|F;Puente de glúteo|3|12|30|F;Estiramiento de isquiotibiales|2|30 seg|20|E;Sentadilla a caja alta sin dolor|3|10|45|F",
 A:"Círculos de tobillo|2|15|20|M;Alfabeto con el pie|2|1 vuelta|20|M;Equilibrio a una pierna|3|30 seg|30|F;Elevación de talones sentado|3|15|30|F;Estiramiento de pantorrilla|2|30 seg|20|E"};
-var KX={};ZK.forEach(function(z){KX[z]=K[z].split(";").map(function(l,i){var p=l.split("|");return {id:z+(i+1),n:p[0],s:+p[1],r:p[2],t:+p[3],k:p[4],z:z}})});
+var INS={"Péndulo de hombro":"Apoya una mano en la mesa e inclínate. Deja el brazo colgar relajado y muévelo en pequeños balanceos, sin forzar.",
+"Rotación externa isométrica con codo pegado":"Codo pegado al cuerpo a 90°. Empuja el dorso de la mano contra la pared sin moverla y mantén. Sin dolor mayor a 5/10.",
+"Movilidad torácica «libro abierto»":"De lado con rodillas dobladas. Abre el brazo de arriba hacia atrás siguiendo la mano con la mirada, y vuelve.",
+"Retracción escapular":"De pie, lleva los codos hacia atrás juntando las paletas, sin subir los hombros. Mantén 2 segundos.",
+"Estiramiento posterior cruzado":"Lleva el brazo estirado al otro hombro y tira suave con la otra mano. Sin dolor, solo tensión leve.",
+"Rotación externa en polea liviana":"Codo pegado a 90°, polea baja con poco peso. Gira el antebrazo hacia afuera lento y vuelve en 3 segundos.",
+"Extensión de muñeca excéntrica, mancuerna liviana":"Antebrazo apoyado en el muslo, palma abajo. Sube la muñeca con la otra mano y bájala solo, en 4 segundos.",
+"Estiramiento de extensores del antebrazo":"Brazo estirado, palma abajo. Con la otra mano lleva los dedos hacia abajo hasta sentir tensión suave.",
+"Isométrico de agarre con pelota":"Aprieta una pelota blanda al 50% de tu fuerza y mantén. Respira normal y suelta lento.",
+"Pronación y supinación con peso liviano":"Codo a 90° pegado al cuerpo. Gira el antebrazo palma abajo y palma arriba con poco peso, lento.",
+"Círculos de muñeca":"Antebrazo apoyado, mano libre. Dibuja círculos amplios y suaves, 10 en cada sentido.",
+"Estiramiento de flexores y extensores":"Brazo estirado, lleva los dedos hacia arriba (flexores) y luego hacia abajo (extensores) con la otra mano.",
+"Apretar pelota blanda":"Aprieta la pelota con la mano y suelta lento. Sin dolor en la muñeca.",
+"Desviación radial y cubital liviana":"Antebrazo apoyado, mancuerna liviana en posición de martillo. Sube y baja la mano hacia el pulgar y hacia el meñique.",
+"Inclinación lateral suave":"De pie, inclina la oreja hacia el hombro sin subirlo. Mantén 20 segundos y cambia de lado.",
+"Retracción de mentón":"Mirando al frente, lleva el mentón hacia atrás como haciendo doble mentón. Mantén 3 segundos.",
+"Estiramiento de trapecio superior":"Inclina la cabeza y apoya suave la mano en ella. No tires: el peso de la mano basta.",
+"Isométrico cervical con la mano":"Empuja la frente contra la mano sin que la cabeza se mueva. Mantén 10 segundos, suave.",
+"Rotación de cadera tumbado":"Tumbado, rodilla flexionada. Gira la cadera hacia adentro y hacia afuera moviendo el pie, sin dolor.",
+"Puente de glúteo":"Tumbado, pies apoyados. Sube la cadera apretando glúteos hasta formar una línea. Baja lento.",
+"Almeja con banda":"De lado, rodillas dobladas con banda. Abre la rodilla de arriba sin girar la pelvis y baja lento.",
+"Estiramiento de flexores de cadera":"Rodilla de atrás apoyada. Lleva la cadera hacia adelante con la espalda recta hasta sentir tensión.",
+"Isométrico de cuádriceps":"Sentado con la pierna estirada y una toalla bajo la rodilla. Aprieta el muslo y mantén 30 segundos.",
+"Elevación de pierna recta":"Tumbado, una rodilla doblada. Con el cuádriceps tenso, sube la otra pierna estirada hasta la altura del muslo.",
+"Estiramiento de isquiotibiales":"Tumbado, sube la pierna y sujétala con las manos o una toalla. Estira suave sin doblar la espalda.",
+"Sentadilla a caja alta sin dolor":"Siéntate hacia atrás en una caja alta y levántate. Rodillas alineadas con los pies, solo hasta donde no duela.",
+"Círculos de tobillo":"Sentado con la pierna estirada. Dibuja círculos grandes con el pie, 15 en cada sentido.",
+"Alfabeto con el pie":"Con la pierna estirada, dibuja las letras del abecedario en el aire moviendo solo el tobillo.",
+"Equilibrio a una pierna":"Apoya un pie y levanta el otro. Mantén 30 segundos con la vista al frente; usa una pared si lo necesitas.",
+"Elevación de talones sentado":"Sentado, pies firmes. Sube los talones lento, aguanta 1 segundo y baja en 3 segundos.",
+"Estiramiento de pantorrilla":"Manos en la pared, pierna de atrás estirada con el talón apoyado. Inclínate hasta sentir tensión en la pantorrilla."};
+function sl(n){return n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")}
+var KX={};ZK.forEach(function(z){KX[z]=K[z].split(";").map(function(l,i){var p=l.split("|");return {id:z+(i+1),img:"kine_"+sl(p[0]),ins:INS[p[0]]||"",n:p[0],s:+p[1],r:p[2],t:+p[3],k:p[4],z:z}})});
 function nivel1(c,p){if(c==="r")return p>=4?"red":p>=2?"yellow":"green";if(c==="y")return p>=7?"red":p>=4?"yellow":"green";return "green"}
 var RK={green:0,yellow:1,red:2};
 /* nivel de un ejercicio con las lesiones activas */
@@ -37,7 +69,7 @@ function act(){return (window.S&&S.les||[]).filter(function(l){return !l.x})}
 var COL={red:"var(--text-danger)",yellow:"var(--text-warning)"};
 function chip(n){var v=nivel(n,act());if(v.n!=="yellow")return "";return '<div style="font-size:12px;margin-top:2px;padding:1px 6px;border-radius:8px;background:var(--bg-warning);color:var(--text-warning);border:1px solid var(--border-warning);">Baja carga: −30% y rango corto · '+esc(v.why.join(", "))+'</div>'}
 function lockRow(n){var v=nivel(n,act());return '<div class="rw" style="grid-template-columns:22px minmax(0,1fr);background:var(--bg-danger);"><span style="color:var(--text-danger);display:flex;">'+I("lock")+'</span><div><div style="font-weight:500;text-decoration:line-through;color:var(--text-secondary);">'+esc(DN(n))+'</div><div style="font-size:12px;color:var(--text-danger);">Bloqueado: '+esc(v.why.join(", "))+'</div>'+(v.rep?'<div style="font-size:12px;color:var(--text-secondary);">Reemplazo: '+esc(v.rep)+'</div>':'')+'</div></div>'}
-function kRow(k){var ck=((S.kn||{})[TD]||[]).indexOf(k.id)>=0;return '<div class="rw" style="grid-template-columns:22px minmax(0,1fr) auto;'+(ck?'background:var(--bg-success);':'')+'"><input type="checkbox" '+(ck?'checked ':'')+'onchange="LES.tk(\''+k.id+'\')" aria-label="Hecho: '+esc(k.n)+'" style="width:22px;height:22px;margin:0;accent-color:var(--ac);"><div style="min-width:0;"><div style="font-weight:500;'+(ck?'text-decoration:line-through;':'')+'">'+esc(k.n)+'</div><div style="font-size:12px;color:var(--text-secondary);">'+Z[k.z]+' · '+({M:"movilidad",E:"estiramiento",F:"fuerza"})[k.k]+' · descanso '+k.t+' s</div></div><div style="text-align:center;line-height:1.1;"><div style="font-size:16px;font-weight:600;">'+esc(k.r)+'</div><div style="font-size:14px;color:var(--text-secondary);">'+k.s+' ser.</div></div></div>'}
+function kRow(k){var ck=((S.kn||{})[TD]||[]).indexOf(k.id)>=0;return '<div class="rw" style="grid-template-columns:22px minmax(0,1fr) auto;'+(ck?'background:var(--bg-success);':'')+'"><input type="checkbox" '+(ck?'checked ':'')+'onchange="LES.tk(\''+k.id+'\')" aria-label="Hecho: '+esc(k.n)+'" style="width:22px;height:22px;margin:0;accent-color:var(--ac);"><div style="min-width:0;"><button class="nmb" onclick="U.kd=\''+k.id+'\';go(\'kdet\')" style="text-align:left;'+(ck?'text-decoration:line-through;':'')+'">'+esc(k.n)+'</button><div style="font-size:12px;color:var(--text-secondary);">'+Z[k.z]+' · '+({M:"movilidad",E:"estiramiento",F:"fuerza"})[k.k]+' · descanso '+k.t+' s</div></div><div style="text-align:center;line-height:1.1;"><div style="font-size:16px;font-weight:600;">'+esc(k.r)+'</div><div style="font-size:14px;color:var(--text-secondary);">'+k.s+' ser.</div></div></div>'}
 function bloque(){var L=act();if(!L.length)return "";var ks=kine(L,dow(TD)),dn=((S.kn||{})[TD]||[]).filter(function(i){return ks.some(function(k){return k.id==i})}).length,h='<div style="margin:8px 0 10px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="font-size:18px;font-weight:500;flex:1;display:flex;align-items:center;gap:6px;"><span style="color:var(--ac);display:flex;">'+I("heart")+'</span>Kinesiología</span>'+(ks.length?'<span style="font-size:12px;color:var(--text-secondary);">'+dn+'/'+ks.length+'</span>':'')+'<button onclick="go(\'les\')" style="height:28px;min-height:28px;padding:0 8px;font-size:13px;">Lesiones</button></div>';
 L.forEach(function(l){alerta(l,TD,days).forEach(function(a){h+='<div style="font-size:12px;color:var(--text-danger);background:var(--bg-danger);border-radius:6px;padding:4px 6px;margin-bottom:4px;">'+esc(a)+'</div>'})});
 if(ks.length)h+='<div style="border-top:1px solid var(--border-strong);">'+ks.map(kRow).join("")+'</div>';else h+='<div style="font-size:13px;color:var(--text-muted);padding:4px 2px;">Hoy no toca kinesiología (lunes, miércoles y viernes con dolor leve).</div>';
@@ -46,6 +78,14 @@ function lockedIn(list,g){return list.filter(function(n){return ef(n).g==g})}
 function tk(id){var a=(S.kn[TD]||[]).slice(),i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);S.kn[TD]=a;save();U.dir="";draw()}
 function sub(){var L=act();return L.length?L.map(function(l){return Z[l.z]+" "+l.p+"/10"}).join(" · "):"Sin lesiones"}
 function avTrote(){var L=act().filter(function(l){return "KAH".indexOf(l.z)>=0&&l.p>=2});if(!L.length)return "";return '<div style="font-size:13px;color:var(--text-warning);background:var(--bg-warning);border:1px solid var(--border-warning);border-radius:8px;padding:8px;margin-bottom:8px;"><b>Lesión en '+L.map(function(l){return Z[l.z].toLowerCase()+" "+l.p+"/10"}).join(", ")+'.</b> '+(L.some(function(l){return l.p>=4})?'Evita trotar; prefiere bicicleta o caminata en pendiente.':'Trota con precaución: terreno plano y menos km.')+'</div>'}
+function kfind(id){var r=null;ZK.forEach(function(z){KX[z].forEach(function(k){if(k.id==id)r=k})});return r}
+function vKd(){var k=kfind(U.kd),h=hdr("Kinesiología","rut");if(!k)return h+'<div>No se encontró el ejercicio.</div>';var u="url('"+k.img+".png')";
+h+='<div style="font-size:16px;font-weight:500;">'+esc(k.n)+'</div><div style="color:var(--text-secondary);margin-bottom:8px;">'+k.s+' × '+esc(k.r)+' · descanso '+k.t+' s · '+Z[k.z]+'</div>';
+h+='<div style="display:flex;gap:6px;margin-bottom:6px;"><button onclick="U.an=1;U.dir=\'\';draw()" class="'+(U.an?'on':'')+'" style="flex:1;height:40px;">Animado</button><button onclick="U.an=0;U.dir=\'\';draw()" class="'+(U.an?'':'on')+'" style="flex:1;height:40px;">Inicio y final</button></div>';
+if(U.an)h+='<div class="sp anim" role="img" aria-label="'+esc(k.n)+': inicio y final" style="background-image:'+u+';"></div>';
+else h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><div class="sp half" role="img" aria-label="Inicio" style="background-image:'+u+';background-position:0 0;"></div><div class="sp half" role="img" aria-label="Final" style="background-image:'+u+';background-position:100% 0;"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:12px;color:var(--text-secondary);margin-top:2px;"><span>Inicio</span><span>Final</span></div>';
+h+='<div style="margin-top:8px;font-size:14px;"><b style="font-weight:500;">Cómo hacerlo:</b> '+esc(k.ins)+'</div><div style="font-size:12px;color:var(--text-warning);background:var(--bg-warning);border-radius:6px;padding:4px 6px;margin-top:8px;">Detente si el dolor pasa de 5/10 o si no baja al día siguiente.</div>';
+return h+'<button onclick="go(\'rut\')" style="width:100%;height:46px;margin-top:12px;">'+I("arrow-left")+' Volver a mi rutina</button><div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Ilustraciones propias de Mi rutina</div>'}
 /* pantalla Lesiones */
 function lf(){if(!U.lf)U.lf={z:"S",l:"D",p:3};return U.lf}
 function vLes(){var h=hdr("Lesiones"),f=lf(),L=act();
@@ -68,5 +108,5 @@ dolor:function(id,v){S.les.forEach(function(l){if(l.id==id){l.p=+v;l.h=(l.h||[])
 rec:function(id){S.les.forEach(function(l){if(l.id==id)l.x=TD});U.msg="Lesión marcada como recuperada.";save();U.dir="";draw()},
 ayuda:"<b>Lesiones.</b> Elige la zona, el lado y cuánto duele (0 a 10). En <b>Rutina</b>, los ejercicios riesgosos salen de la rutina del día y quedan bloqueados en Opcionales; los de riesgo medio quedan con baja carga; arriba aparece tu kinesiología con series y repeticiones. Actualiza el dolor cada día. "+AV};
 for(var k in api)api2[k]=api[k];
-root.LES=api2;root.vLes=vLes;
+root.LES=api2;root.vLes=vLes;root.vKd=vKd;
 })(typeof window!=="undefined"?window:globalThis);
