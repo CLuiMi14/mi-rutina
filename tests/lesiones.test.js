@@ -33,3 +33,14 @@ t('regla A bloquea con el ajuste y regla B solo sube el %', () => {
 });
 t('ejercicios por tiempo reducen los segundos', () => { assert.strictEqual(L.reducido('45 seg', 30), 32); assert.strictEqual(L.reducido('12', 30), null); });
 console.log('pruebas de ajuste ok');
+const fs = require('fs'), path = require('path'), M = path.join(__dirname, '..', 'modelos');
+t('kinesiología: 10 ejercicios por zona, al menos 5 con banda o palo, con instrucción y lámina', () => {
+  L.ZK.forEach(z => { const k = L.top(z, 3); assert.strictEqual(k.length, 10, z); assert.strictEqual(new Set(k.map(x => x.id)).size, 10);
+    assert.ok(k.filter(x => x.e).length >= 5, z);
+    k.forEach(x => { assert.ok(x.ins && x.s && x.r && x.t && x.r.length <= 14 && x.n.length <= 40 || x.id.length === 2, x.id); ['rocky', 'ronda'].forEach(m => assert.ok(fs.existsSync(path.join(M, m + '_' + x.img + '.svg')), x.img)); }); });
+});
+t('kinesiología: con dolor 7 se ocultan los de fuerza; dos lesiones de la misma zona se muestran una vez', () => {
+  L.ZK.forEach(z => assert.ok(L.top(z, 7).every(k => k.k !== 'F')));
+  const r = L.zonas([{ z: 'S', l: 'D', p: 3 }, { z: 'S', l: 'I', p: 5 }, { z: 'K', l: 'D', p: 1 }]); assert.deepStrictEqual(r.map(o => [o.z, o.p]), [['S', 5], ['K', 1]]);
+});
+console.log(n + ' pruebas ok');
