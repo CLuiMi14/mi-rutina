@@ -114,7 +114,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=api;
 if(typeof window==="undefined")return;
 /* ---------- parte visual (solo navegador) ---------- */
 var AV="Orientativo: no diagnostica ni reemplaza a tu médico o kinesiólogo. Si el dolor te despierta de noche, notas pérdida de fuerza o hormigueo, consulta.";
-function icons(){if(window.ICO&&!ICO.heart){ICO.heart='<path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />';ICO.stretch='<path d="M16 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M5 20l5 -.5l1 -2" /><path d="M18 20v-5h-5.5l2.5 -6.5l-5.5 1l1.5 2" />';ICO.lock='<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" />'}}
+function icons(){if(window.ICO&&!ICO.heart){ICO.heart='<path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />';ICO.stretch='<path d="M16 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M5 20l5 -.5l1 -2" /><path d="M18 20v-5h-5.5l2.5 -6.5l-5.5 1l1.5 2" />';ICO.elong='<path d="M13.2 4.4a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0" /><path d="M13.5 8q-3.5 2 -3.5 6" /><path d="M10 14l-3 7" /><path d="M10 14l3.5 7" /><path d="M13.5 8.5q4.5 .5 6 -5" /><path d="M12.5 9l-5 1.5l2 3" />';ICO.lock='<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" />'}}
 function act(){return (window.S&&S.les||[]).filter(function(l){return !l.x})}
 var COL={red:"var(--text-danger)",yellow:"var(--text-warning)"};
 function niv(n){return nivel(n,act(),S.aj||{},S.rg||"a")}
