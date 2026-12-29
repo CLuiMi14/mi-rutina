@@ -5,9 +5,9 @@ const F = JSON.parse(/const F=(\[[\s\S]*?\]);/.exec(sw)[1]), d = fs.readdirSync(
 let n = 0; const t = (m, f) => { f(); n++; console.log('ok -', m); };
 t('cada lámina existe con ambos modelos', () => {
   const b = m => d.filter(x => x.startsWith(m + '_')).map(x => x.slice(m.length + 1)).sort();
-  assert.strictEqual(b('rocky').length, 81); assert.deepStrictEqual(b('rocky'), b('ronda')); assert.strictEqual(d.length, 162);
+  assert.strictEqual(b('rocky').length, 114); assert.deepStrictEqual(b('rocky'), b('ronda')); assert.strictEqual(d.length, 228);
 });
-t('todo lo que la app guarda sin internet existe, y las 162 láminas están incluidas', () => {
+t('todo lo que la app guarda sin internet existe, y las 228 láminas están incluidas', () => {
   F.filter(f => f !== './').forEach(f => assert.ok(fs.existsSync(path.join(R, f)), f));
   d.forEach(f => assert.ok(F.includes('modelos/' + f), f));
 });
