@@ -121,8 +121,8 @@ function days(a,b){return Math.round((ms(b)-ms(a))/864e5)}
 var TD=hoy();
 
 /* ---------- datos y guardado (doble copia) ---------- */
-var KEY="rutina_v2",OLD="rutina_v1",VER="2.7.0";
-function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",nac:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],cad:[],tm:{},asg:{},runs:[],plan:null,cr:{},ov:{},wk:{},snap:{},pt:[],cx:[],al:{},sy:null,les:[],kn:{}}}
+var KEY="rutina_v2",OLD="rutina_v1",VER="2.8.0";
+function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",nac:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],cad:[],tm:{},asg:{},runs:[],plan:null,cr:{},ov:{},wk:{},snap:{},pt:[],cx:[],al:{},sy:null,les:[],kn:{},aj:{},dh:{},rg:"a"}}
 /* Limpieza de datos: todo lo que entra (memoria, respaldo, archivo compartido, deshacer) se revisa aquí. Evita que un archivo manipulado ejecute código o rompa la app. */
 function sane(o){var ob=function(x){return x&&typeof x=="object"&&!Array.isArray(x)?x:{}},ar=function(x){return Array.isArray(x)?x:[]},
 fd=function(d){return typeof d=="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)},
@@ -154,6 +154,8 @@ o.cx=ar(o.cx).map(ob).filter(function(c){return typeof c.n=="string"&&c.n.trim()
 o.asg=dk(o.asg,function(a,m){return dk(m,function(n,x){x=ob(x);if(G.indexOf(x.g)>=0)return {o:x.o?1:0,g:x.g}})});
 var cr0=ob(o.cr),cr1={};Object.keys(cr0).forEach(function(k){var x=ob(cr0[k]);if(/^\d{1,3}$/.test(k)&&+k>=2&&nb(x.t,0,500)!==null)cr1[k]={t:+x.t,ts:fd(x.ts)?x.ts:null}});o.cr=cr1;
 o.les=ar(o.les).map(ob).filter(function(l){return "SEWNHKA".indexOf(l.z)>=0&&l.z.length==1&&nb(l.id,0,1e15)!==null&&fd(l.f)}).slice(0,40).map(function(l){var r={id:+l.id,z:l.z,l:l.l=="I"?"I":l.l=="A"?"A":"D",p:Math.round(nb(l.p,0,10)||0),f:l.f,n:st(l.n,60),h:ar(l.h).filter(function(x){return Array.isArray(x)&&fd(x[0])&&nb(x[1],0,10)!==null}).slice(-30).map(function(x){return [x[0],Math.round(+x[1])]})};if(fd(l.x))r.x=l.x;return r});
+o.aj=dk(o.aj,function(k,v){var q=nb(v,0,3);if(k.length<=60&&q!==null&&q>0)return Math.round(q)});
+o.dh=dk(o.dh,function(k,v){if(k.length<=60)return ar(v).filter(function(x){return Array.isArray(x)&&fd(x[0])&&nb(x[1],0,10)!==null&&nb(x[2],0,10)!==null}).slice(-20).map(function(x){return [x[0],Math.round(+x[1]),Math.round(+x[2])]})});o.rg=o.rg=="b"?"b":"a";
 o.kn=dk(o.kn,function(k,v){if(fd(k))return ar(v).map(function(x){return st(x,6)}).slice(0,60)});
 if(o.plan!==null){var pl=ob(o.plan),tb=ar(pl.tabla).filter(function(a){return Array.isArray(a)&&a.length==3&&a.every(function(n){return nb(n,0,50)!==null})}).map(function(a){return a.map(Number)});
  o.plan=(fd(pl.inicio)&&tb.length)?{inicio:pl.inicio,tabla:tb,aj:pl.aj&&typeof pl.aj=="object"?JSON.parse(JSON.stringify(pl.aj)):null,ts:fd(pl.ts)?pl.ts:null}:null}
@@ -247,7 +249,7 @@ function okMerge(){prevCopy();var sy=S.sy;S=mergeData(S,U.rst);U.rst=null;S.sy=s
 function undoPrev(){try{var p=JSON.parse(localStorage.getItem("rutina_prev"));S=norm(p.d);localStorage.removeItem("rutina_prev");save();U.msg="Se deshizo el último cambio de datos.";U.g=null}catch(e){U.msg="No se pudo deshacer."}U.dir="";draw()}
 function mergeData(a,b){var nw=(b.ts||0)>(a.ts||0),o=JSON.parse(JSON.stringify(nw?b:a)),x=JSON.parse(JSON.stringify(nw?a:b)),k,d;
 for(d in x.log){var u=(o.log[d]||[]).slice();x.log[d].forEach(function(e){if(u.indexOf(e)<0)u.push(e)});o.log[d]=u}
-["gday","tm","wk","snap","w","nn","ov","asg","al","kn"].forEach(function(kk){for(k in x[kk])if(o[kk][k]===undefined)o[kk][k]=x[kk][k]});
+["gday","tm","wk","snap","w","nn","ov","asg","al","kn","aj","dh"].forEach(function(kk){for(k in x[kk])if(o[kk][k]===undefined)o[kk][k]=x[kk][k]});
 ["real","cin","cad"].forEach(function(kk){var m={};x[kk].concat(o[kk]).forEach(function(p){m[p[0]]=p});o[kk]=Object.keys(m).sort().map(function(q){return m[q]})});
 ["runs","pt"].forEach(function(kk){var m={};x[kk].concat(o[kk]).forEach(function(p){m[p.id]=p});o[kk]=Object.keys(m).map(function(q){return m[q]}).sort(function(p,q){return p.d<q.d?-1:p.d>q.d?1:p.id-q.id})});
 if(window.LES)o.les=LES.mezcla(o.les||[],x.les||[]);
@@ -745,7 +747,7 @@ function khOk(){var k=U.khe,n=NM[k.i],v=num(document.getElementById("khk").value
 function khDel(){var k=U.khd,n=NM[k.i];prevCopy();S.kh[n]=(S.kh[n]||[]).filter(function(x){return x[0]!=k.d});U.khd=null;U.msg="Registro borrado. Puedes deshacerlo abajo.";save();draw()}
 function vRut(){var h=hdr("Rutina");if(!U.g||U.gDay!==TD){U.g=S.gday[TD]||sug();U.gDay=TD}
 var g=U.g,y=S.log[ad(TD,-1)]||[],r=[],hidN=[],pool={},allO=[];
-var lockd=[];Object.keys(B0).forEach(function(n){var f=ef(n);if(!U.edit&&window.LES&&LES.nivel(n,LES.act()).n=="red"){lockd.push(n);return}if(!f.o&&f.g==g){if(!U.edit&&y.indexOf(n)>=0)hidN.push(n);else r.push(n)}if(f.o){allO.push(n);if(y.indexOf(n)<0)(pool[f.g]=pool[f.g]||[]).push(n)}});
+var lockd=[];Object.keys(B0).forEach(function(n){var f=ef(n);if(!U.edit&&window.LES&&LES.niv(n).n=="red"){lockd.push(n);return}if(!f.o&&f.g==g){if(!U.edit&&y.indexOf(n)>=0)hidN.push(n);else r.push(n)}if(f.o){allO.push(n);if(y.indexOf(n)<0)(pool[f.g]=pool[f.g]||[]).push(n)}});
 var o=[];if(U.edit){o=allO.slice().sort(function(x,z){return (ef(x).g==g?0:1)-(ef(z).g==g?0:1)})}else{var ord=[g].concat(CY.filter(function(k){return k!=g})),k=0;while(o.length<6&&k<20){ord.forEach(function(q){if(o.length<6&&pool[q]&&pool[q][k]!=null)o.push(pool[q][k])});k++}}
 var m=mins(),tm=S.tm[TD]||{st:"",en:""},dn=r.filter(isD).length;
 h+='<div style="font-size:13px;color:var(--text-secondary);">Actividad: <b style="font-weight:500;color:var(--text-primary);">'+S.act+'</b> · Toca: <b style="font-weight:500;color:var(--text-primary);">'+sug()+'</b> · último: '+lastG()+'</div><div style="display:flex;gap:6px;margin:6px 0 8px;">';
