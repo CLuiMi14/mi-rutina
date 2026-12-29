@@ -121,8 +121,8 @@ function days(a,b){return Math.round((ms(b)-ms(a))/864e5)}
 var TD=hoy();
 
 /* ---------- datos y guardado (doble copia) ---------- */
-var KEY="rutina_v2",OLD="rutina_v1",VER="2.8.0";
-function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",nac:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],cad:[],tm:{},asg:{},runs:[],plan:null,cr:{},ov:{},wk:{},snap:{},pt:[],cx:[],al:{},sy:null,les:[],kn:{},aj:{},dh:{},rg:"a"}}
+var KEY="rutina_v2",OLD="rutina_v1",VER="2.9.0";
+function fresh(){return {v:2,ts:0,app:"Mi rutina",per:{nom:"",edad:"",nac:"",sexo:"H",alt:"",meta:"90",kcal:"2100"},act:"General",bk:null,cv:{p:1,m:1,r:1},log:{},gday:{},w:{},kh:{},nn:{},real:[],cin:[],cad:[],tm:{},asg:{},runs:[],plan:null,cr:{},ov:{},wk:{},snap:{},pt:[],cx:[],al:{},sy:null,les:[],kn:{},aj:{},dh:{},rg:"a",mod:"rocky"}}
 /* Limpieza de datos: todo lo que entra (memoria, respaldo, archivo compartido, deshacer) se revisa aquí. Evita que un archivo manipulado ejecute código o rompa la app. */
 function sane(o){var ob=function(x){return x&&typeof x=="object"&&!Array.isArray(x)?x:{}},ar=function(x){return Array.isArray(x)?x:[]},
 fd=function(d){return typeof d=="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)},
@@ -160,7 +160,7 @@ o.kn=dk(o.kn,function(k,v){if(fd(k))return ar(v).map(function(x){return st(x,6)}
 if(o.plan!==null){var pl=ob(o.plan),tb=ar(pl.tabla).filter(function(a){return Array.isArray(a)&&a.length==3&&a.every(function(n){return nb(n,0,50)!==null})}).map(function(a){return a.map(Number)});
  o.plan=(fd(pl.inicio)&&tb.length)?{inicio:pl.inicio,tabla:tb,aj:pl.aj&&typeof pl.aj=="object"?JSON.parse(JSON.stringify(pl.aj)):null,ts:fd(pl.ts)?pl.ts:null}:null}
 return o}
-function norm(o){var f=fresh();if(!o||typeof o!=="object"||Array.isArray(o))return f;for(var k in f)if(o[k]===undefined)o[k]=f[k];sane(o);for(var k2 in f.per)if(o.per[k2]===undefined)o.per[k2]=f.per[k2];if(!ACTS.includes(o.act))o.act="General";return o}
+function norm(o){var f=fresh();if(!o||typeof o!=="object"||Array.isArray(o))return f;for(var k in f)if(o[k]===undefined)o[k]=f[k];sane(o);for(var k2 in f.per)if(o.per[k2]===undefined)o.per[k2]=f.per[k2];if(!ACTS.includes(o.act))o.act="General";if(o.mod!=="ronda")o.mod="rocky";return o}
 function migrate(o){var s=fresh();s.log=o.log||{};s.gday=o.gday||{};s.tm=o.tm||{};s.w=o.w||{};s.nn=o.nn||{};s.real=o.real||[];var t=hoy();for(var n in s.w){var k=num(s.w[n]);if(!isNaN(k))s.kh[n]=[[t,k]]}s.ts=o.ts||1;return s}
 function isEmpty(o){return !Object.keys(o.log).length&&!o.real.length&&!Object.keys(o.w).length&&!o.runs.length&&!o.cin.length&&!o.cad.length&&!o.pt.length&&!Object.keys(o.wk).length&&!Object.keys(o.gday).length}
 var S=fresh(),U={scr:"menu",g:null,gDay:null,open:{},hid:0,msg:"",err:"",edit:0,draft:null,sel:{},lst:0,ed:null,cdel:null,dmsg:"",det:null,ccdel:null,an:1,pop:null,dir:"",T:null,sr:{},srDay:null,lostOk:0,rst:null,pf:null,we:0,wer:"",ee:null,eer:"",og:{},sp:"",help:0,saveErr:0,nx:null,pd:null,pe:"",cxd:null};
@@ -663,7 +663,7 @@ datos:"<b>Datos personales.</b> Sirven para el IMC y la proyección de peso. Cam
 act:"<b>Tipo de actividad.</b> Elige tu deporte: cambia los ejercicios sugeridos de cada grupo. Tus kilos e instrucciones se mantienen al cambiar.",
 peso:"<b>Peso.</b> Agrega pesajes con fecha. La línea azul es una proyección según tu ingesta y la verde es tu meta. Con el lápiz editas un registro. Editar o borrar un registro lo cambia también en AyuNova y Calorías.",
 rut:"<b>Rutina.</b> Marca el cuadro al terminar un ejercicio. Toca el reloj para iniciar el descanso. El lápiz edita nombre, kilos, series, repeticiones y descanso. <b>Organizar</b> mueve ejercicios entre Rutina y Opcionales; <b>+ Propio</b> crea uno nuevo.",
-det:"<b>Ejercicio.</b> Muestra cómo se hace y el historial de kilos. Puedes ver la imagen animada o solo el inicio y el final.",
+det:"<b>Ejercicio.</b> Muestra cómo se hace y el historial de kilos. Puedes ver la imagen animada o solo el inicio y el final, y elegir el modelo: Rocky o Ronda.",
 trote:"<b>Trote.</b> Información general, no reemplaza a un médico: si sientes dolor o mareo, para. Arriba ves la corrida que toca hoy. <b>Correr ahora</b> mide tu corrida con cronómetro, GPS, intervalos y avisos de voz, y la guarda al terminar. <b>Registrar corrida</b> te lleva al formulario. En <b>Plan completo</b> puedes editar las semanas, e <b>Importar plan</b> acepta un plan nuevo pegado desde el chat.",
 cal:"<b>Calendario.</b> Toca un día para ver qué hiciste. Puedes marcar gimnasio en días pasados, registrar corridas y partidos, y editar los partidos con el lápiz."};
 function hlpBtn(){return '<button class="ll-i" onclick="LL.info()" aria-label="Información y ayuda" style="margin-left:auto;">i</button>'}
@@ -727,12 +727,17 @@ if(U.err)h+='<div style="font-size:12px;color:var(--text-danger);margin-top:4px;
 h+=cmChip();h+='<div style="display:flex;align-items:center;margin-top:14px;"><span style="flex:1;font-size:15px;font-weight:500;">Registros ('+S.real.length+')</span><button onclick="U.lst=!U.lst;U.ed=null;U.cdel=null;U.dir=\'\';draw()" aria-label="Ver registros" style="width:42px;height:42px;padding:0;font-size:18px;line-height:1;">'+(U.lst?'−':'+')+'</button></div>';
 if(U.lst){h+='<div style="border-top:1px solid var(--border-strong);margin-top:6px;">';S.real.slice().reverse().forEach(function(p){if(U.ed===p[0]){h+='<div class="li"><input id="ed" type="date" value="'+p[0]+'" style="flex:1;min-width:0;"><input id="ek" type="text" inputmode="decimal" value="'+p[1]+'" style="width:60px;"><button onclick="okw(\''+p[0]+'\')" aria-label="Guardar" style="width:42px;height:42px;padding:0;">'+I("check")+'</button><button onclick="U.ed=null;U.dir=\'\';draw()" aria-label="Cancelar" style="width:42px;height:42px;padding:0;">'+I("x")+'</button></div>'}else{h+='<div class="li"><span style="flex:1;font-size:14px;">'+lbly(p[0])+'</span><span style="font-size:14px;font-weight:500;">'+nm(p[1])+' kg</span><button onclick="U.ed=\''+p[0]+'\';U.cdel=null;U.dir=\'\';draw()" aria-label="Editar" style="width:42px;height:42px;padding:0;">'+I("pencil")+'</button>'+(U.cdel===p[0]?'<button onclick="dlw(\''+p[0]+'\')" style="height:40px;padding:0 8px;color:var(--text-danger);">¿Borrar?</button>':'<button onclick="dlw(\''+p[0]+'\')" aria-label="Eliminar" style="width:42px;height:42px;padding:0;">'+I("trash")+'</button>')+'</div>'}});if(!S.real.length)h+='<div style="padding:8px 2px;color:var(--text-muted);">Sin registros.</div>';h+='</div>'}
 return h}
-function vDet(){var n=NM[U.det],e=CAT[n],hs=(S.kh[n]||[]).slice(),h=hdr("Ejercicio","rut"),u="url('"+e.id+".png')";
+/* Modelo de las ilustraciones: Rocky o Ronda, el mismo para todos los ejercicios */
+function lam(id){return "url('modelos/"+(S.mod=="ronda"?"ronda":"rocky")+"_"+id+".svg')"}
+function setMod(m){S.mod=m=="ronda"?"ronda":"rocky";save();U.dir="";draw()}
+function modBox(){return '<div role="group" aria-label="Modelo de las ilustraciones" style="display:flex;gap:6px;align-items:center;margin-top:8px;"><span style="font-size:13px;color:var(--text-secondary);">Modelo</span>'+[["rocky","Rocky"],["ronda","Ronda"]].map(function(m){var on=S.mod==m[0];return '<button onclick="setMod(\''+m[0]+'\')" aria-pressed="'+on+'" class="'+(on?'on':'')+'" style="flex:1;height:40px;">'+m[1]+'</button>'}).join("")+'</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Se aplica a todos los ejercicios.</div>'}
+function vDet(){var n=NM[U.det],e=CAT[n],hs=(S.kh[n]||[]).slice(),h=hdr("Ejercicio","rut"),u=lam(e.id);
 h+='<div style="font-size:16px;font-weight:500;">'+esc(DN(n))+'</div><div style="color:var(--text-secondary);margin-bottom:8px;">'+e.s+' × '+esc(e.r)+' · descanso '+e.t+' s</div>';
 if(!e.id)h+='<div style="height:150px;border-radius:10px;background:var(--bg-neutral);display:flex;align-items:center;justify-content:center;color:var(--ac);font-size:64px;">'+I("barbell")+'</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Ejercicio propio: sin foto.</div>';
 if(e.id)h+='<div style="display:flex;gap:6px;margin-bottom:6px;"><button onclick="U.an=1;U.dir=\'\';draw()" class="'+(U.an?'on':'')+'" style="flex:1;height:40px;">Animado</button><button onclick="U.an=0;U.dir=\'\';draw()" class="'+(U.an?'':'on')+'" style="flex:1;height:40px;">Inicio y final</button></div>';
 if(!e.id){}else if(U.an)h+='<div class="sp anim" role="img" aria-label="'+esc(n)+': inicio y final" style="background-image:'+u+';"></div>';
 else h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><div class="sp half" role="img" aria-label="Inicio" style="background-image:'+u+';background-position:0 0;"></div><div class="sp half" role="img" aria-label="Final" style="background-image:'+u+';background-position:100% 0;"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:12px;color:var(--text-secondary);margin-top:2px;"><span>Inicio</span><span>Final</span></div>';
+if(e.id)h+=modBox();
 if(S.nn[n])h+='<div style="margin-top:8px;font-size:13px;"><b style="font-weight:500;">Instrucción:</b> '+esc(S.nn[n])+'</div>';
 if(e.w){h+='<div class="sec">Historial de kilos</div>';
 if(hs.length>1){var W=330,H=60,mn=Math.min.apply(null,hs.map(function(x){return x[1]}))-1,mx=Math.max.apply(null,hs.map(function(x){return x[1]}))+1,t0=ms(hs[0][0]),t1=ms(hs[hs.length-1][0]);var X=function(t){return 10+(t-t0)/(t1-t0||1)*(W-20)},Y=function(v){return 8+(mx-v)/(mx-mn)*(H-16)};
