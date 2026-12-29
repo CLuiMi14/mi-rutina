@@ -663,7 +663,7 @@ datos:"<b>Datos personales.</b> Sirven para el IMC y la proyección de peso. Cam
 act:"<b>Tipo de actividad.</b> Elige tu deporte: cambia los ejercicios sugeridos de cada grupo. Tus kilos e instrucciones se mantienen al cambiar.",
 peso:"<b>Peso.</b> Agrega pesajes con fecha. La línea azul es una proyección según tu ingesta y la verde es tu meta. Con el lápiz editas un registro. Editar o borrar un registro lo cambia también en AyuNova y Calorías.",
 rut:"<b>Rutina.</b> Marca el cuadro al terminar un ejercicio. Toca el reloj para iniciar el descanso. El lápiz edita nombre, kilos, series, repeticiones y descanso. <b>Organizar</b> mueve ejercicios entre Rutina y Opcionales; <b>+ Propio</b> crea uno nuevo.",
-det:"<b>Ejercicio.</b> Muestra cómo se hace y el historial de kilos. Puedes ver la imagen animada o solo el inicio y el final, y elegir el modelo: Rocky o Ronda.",
+det:"<b>Ejercicio.</b> Muestra la ilustración, cómo hacerlo y el historial de kilos. Puedes ver la imagen animada o solo el inicio y el final, y elegir el modelo: Rocky o Ronda.",
 trote:"<b>Trote.</b> Información general, no reemplaza a un médico: si sientes dolor o mareo, para. Arriba ves la corrida que toca hoy. <b>Correr ahora</b> mide tu corrida con cronómetro, GPS, intervalos y avisos de voz, y la guarda al terminar. <b>Registrar corrida</b> te lleva al formulario. En <b>Plan completo</b> puedes editar las semanas, e <b>Importar plan</b> acepta un plan nuevo pegado desde el chat.",
 cal:"<b>Calendario.</b> Toca un día para ver qué hiciste. Puedes marcar gimnasio en días pasados, registrar corridas y partidos, y editar los partidos con el lápiz."};
 function hlpBtn(){return '<button class="ll-i" onclick="LL.info()" aria-label="Información y ayuda" style="margin-left:auto;">i</button>'}
@@ -727,6 +727,60 @@ if(U.err)h+='<div style="font-size:12px;color:var(--text-danger);margin-top:4px;
 h+=cmChip();h+='<div style="display:flex;align-items:center;margin-top:14px;"><span style="flex:1;font-size:15px;font-weight:500;">Registros ('+S.real.length+')</span><button onclick="U.lst=!U.lst;U.ed=null;U.cdel=null;U.dir=\'\';draw()" aria-label="Ver registros" style="width:42px;height:42px;padding:0;font-size:18px;line-height:1;">'+(U.lst?'−':'+')+'</button></div>';
 if(U.lst){h+='<div style="border-top:1px solid var(--border-strong);margin-top:6px;">';S.real.slice().reverse().forEach(function(p){if(U.ed===p[0]){h+='<div class="li"><input id="ed" type="date" value="'+p[0]+'" style="flex:1;min-width:0;"><input id="ek" type="text" inputmode="decimal" value="'+p[1]+'" style="width:60px;"><button onclick="okw(\''+p[0]+'\')" aria-label="Guardar" style="width:42px;height:42px;padding:0;">'+I("check")+'</button><button onclick="U.ed=null;U.dir=\'\';draw()" aria-label="Cancelar" style="width:42px;height:42px;padding:0;">'+I("x")+'</button></div>'}else{h+='<div class="li"><span style="flex:1;font-size:14px;">'+lbly(p[0])+'</span><span style="font-size:14px;font-weight:500;">'+nm(p[1])+' kg</span><button onclick="U.ed=\''+p[0]+'\';U.cdel=null;U.dir=\'\';draw()" aria-label="Editar" style="width:42px;height:42px;padding:0;">'+I("pencil")+'</button>'+(U.cdel===p[0]?'<button onclick="dlw(\''+p[0]+'\')" style="height:40px;padding:0 8px;color:var(--text-danger);">¿Borrar?</button>':'<button onclick="dlw(\''+p[0]+'\')" aria-label="Eliminar" style="width:42px;height:42px;padding:0;">'+I("trash")+'</button>')+'</div>'}});if(!S.real.length)h+='<div style="padding:8px 2px;color:var(--text-muted);">Sin registros.</div>';h+='</div>'}
 return h}
+/* Cómo hacer cada ejercicio de la rutina (los de kinesiología están en lesiones.js) */
+var COMO={
+"Press de pecho con mancuernas": "Acostado, baja las mancuernas a los lados del pecho con los codos a unos 45° del cuerpo. Empuja hacia arriba sin despegar la espalda.",
+"Jalón al pecho en polea": "Sentado, toma la barra y llévala a la parte alta del pecho bajando los codos. Sube lento, sin balancearte.",
+"Press militar sentado": "Espalda apoyada y mancuernas a la altura de los hombros. Empuja hacia arriba sin arquear la espalda y baja controlado.",
+"Remo sentado en polea baja": "Espalda recta. Lleva el agarre al abdomen juntando las paletas y vuelve lento hasta estirar los brazos.",
+"Elevaciones laterales": "De pie, sube los brazos hacia los lados hasta la altura de los hombros, codos apenas flexionados. Baja lento, sin impulso.",
+"Curl de bíceps alterno": "Codos pegados al cuerpo. Sube una mancuerna, bájala lento y cambia de brazo, sin balancear la espalda.",
+"Tríceps en polea con cuerda": "Codos pegados al cuerpo. Baja la cuerda hasta estirar los brazos y sube lento, sin mover los codos.",
+"Plancha frontal": "Apoya antebrazos y puntas de los pies. Aprieta abdomen y glúteos y mantén el cuerpo en línea recta, respirando.",
+"Prensa de piernas inclinada": "Pies al ancho de los hombros. Baja hasta donde la zona lumbar siga apoyada y empuja sin bloquear las rodillas.",
+"Sentadilla copa a banco": "Mancuerna junto al pecho. Lleva la cadera atrás hasta tocar el banco y sube empujando con los talones.",
+"Peso muerto rumano": "Rodillas apenas flexionadas. Lleva la cadera atrás y baja el peso cerca de las piernas con la espalda recta. Sube apretando glúteos.",
+"Curl femoral sentado": "Espalda apoyada y rodillas alineadas con el eje de la máquina. Lleva los talones hacia abajo y atrás, y vuelve lento.",
+"Hip thrust con mancuerna": "Apoya la parte alta de la espalda en el banco y la mancuerna en la cadera. Sube la cadera apretando glúteos y baja lento.",
+"Elevación de talones sentado": "Punta de los pies en la plataforma. Sube los talones al máximo, pausa 1 segundo y baja lento.",
+"Remo con mancuerna a una mano": "Apoya mano y rodilla en el banco, espalda recta. Lleva el codo hacia la cadera y baja lento, sin girar el tronco.",
+"Press inclinado 30°": "Banco a 30°. Baja las mancuernas a los lados de la parte alta del pecho y empuja hacia arriba, con la espalda apoyada.",
+"Face pull en polea alta": "Tira la cuerda hacia la cara separando las manos, con los codos altos. Junta las paletas y vuelve lento.",
+"Aperturas posteriores en máquina": "Pecho apoyado. Abre los brazos hacia atrás hasta la línea de los hombros y vuelve lento, sin subir los hombros.",
+"Curl martillo": "Palmas enfrentadas y codos pegados al cuerpo. Sube las mancuernas y baja lento, sin balancearte.",
+"Tríceps sobre la cabeza": "Sujeta la mancuerna con ambas manos sobre la cabeza. Baja detrás flexionando los codos y sube, sin arquear la espalda.",
+"Plancha lateral": "Apoya un antebrazo con el codo bajo el hombro. Sube la cadera hasta alinear el cuerpo y mantén. Luego cambia de lado.",
+"Dead bug": "Boca arriba, brazos y rodillas arriba. Estira un brazo y la pierna contraria sin despegar la zona lumbar. Alterna.",
+"Aperturas en banco plano": "Acostado, codos apenas flexionados. Abre los brazos hasta sentir un estiramiento suave en el pecho y vuelve a juntarlos arriba.",
+"Press de pecho en máquina": "Espalda apoyada y manillas a la altura del pecho. Empuja sin bloquear los codos y vuelve lento.",
+"Fondos asistidos": "Rodillas en la plataforma. Baja hasta que los codos lleguen a unos 90° y sube, sin encoger los hombros.",
+"Press Arnold": "Parte con las palmas hacia ti frente a los hombros. Sube girando las manos hasta que miren al frente y baja al revés.",
+"Flexiones de brazos": "Manos algo más abiertas que los hombros. Baja el pecho cerca del suelo con el cuerpo recto y empuja.",
+"Crunch en polea": "De rodillas, cuerda junto a la cabeza. Acerca las costillas a la cadera usando el abdomen, sin tirar con los brazos.",
+"Zancada caminando": "Da un paso largo y baja hasta que la rodilla de atrás casi toque el suelo. Empuja con el pie de adelante y sigue con la otra pierna.",
+"Step-up con mancuernas": "Apoya todo el pie en el cajón. Sube empujando con esa pierna, sin impulsarte con la de abajo, y baja lento.",
+"Extensión de cuádriceps": "Espalda apoyada y rodillas alineadas con el eje. Estira las piernas, pausa 1 segundo y baja lento.",
+"Abducción de cadera": "Sentado, espalda apoyada. Abre las rodillas contra las almohadillas, pausa 1 segundo y cierra lento.",
+"Elevación de talones de pie": "Punta de los pies en el borde. Sube los talones al máximo, pausa 1 segundo y baja lento.",
+"Pullover con mancuerna": "Acostado, mancuerna sobre el pecho. Llévala detrás de la cabeza con los codos apenas flexionados y vuelve, sin arquear la espalda.",
+"Encogimientos de hombros": "Brazos estirados. Sube los hombros hacia las orejas, pausa 1 segundo y baja lento, sin girarlos.",
+"Curl predicador": "Brazos apoyados en el cojín. Sube el peso y baja lento, sin estirar los codos de golpe.",
+"Rotación externa en polea": "Codo pegado al cuerpo y a 90°. Gira el antebrazo hacia afuera y vuelve lento. Usa poco peso.",
+"Press Pallof en polea": "De lado a la polea, manos al pecho. Estira los brazos al frente sin dejar que el tronco gire y vuelve.",
+"Elevación de cadera tumbado": "Boca arriba, rodillas flexionadas arriba. Despega la cadera del suelo con el abdomen y baja lento, sin impulso.",
+"Zancada hacia atrás con mancuernas": "Da un paso atrás y baja hasta que la rodilla casi toque el suelo. Vuelve empujando con el pie de adelante.",
+"Curl femoral tumbado en máquina": "Boca abajo, cadera apoyada. Lleva los talones hacia los glúteos y baja lento, sin despegar la cadera.",
+"Flexiones con plus": "Haz una flexión y, con los brazos estirados, empuja un poco más separando las paletas. Mantén el cuerpo recto.",
+"Sentadilla búlgara": "Empeine de atrás sobre el banco. Baja recto con el peso en el pie de adelante y sube empujando con el talón.",
+"Press de hombro unilateral": "Sentado, mancuerna a la altura del hombro. Empuja hacia arriba sin inclinar el tronco y baja controlado.",
+"Zancada lateral": "Da un paso amplio al lado y lleva la cadera atrás flexionando esa rodilla. La otra pierna queda estirada. Empuja para volver.",
+"Peso muerto a una pierna": "Rodilla de apoyo apenas flexionada. Inclina el tronco mientras la otra pierna va atrás, con cadera y espalda rectas. Vuelve lento.",
+"Farmer walk": "Toma una mancuerna en cada mano. Camina con pasos cortos, hombros abajo, abdomen firme y espalda recta.",
+"Remo renegado": "En plancha, manos sobre las mancuernas y pies separados. Lleva un codo hacia la cadera sin girar el tronco. Alterna.",
+"Woodchop en polea": "Polea alta a un lado. Baja las manos en diagonal hacia la cadera contraria girando el tronco y vuelve lento, brazos casi estirados.",
+"Curl de muñeca": "Antebrazos apoyados en los muslos, palmas arriba. Sube las mancuernas doblando solo las muñecas y baja lento.",
+"Aductor en máquina": "Sentado, espalda apoyada. Junta las rodillas contra las almohadillas, pausa 1 segundo y abre lento, sin forzar."
+};
 /* Modelo de las ilustraciones: Rocky o Ronda, el mismo para todos los ejercicios */
 function lam(id){return "url('modelos/"+(S.mod=="ronda"?"ronda":"rocky")+"_"+id+".svg')"}
 function setMod(m){S.mod=m=="ronda"?"ronda":"rocky";save();U.dir="";draw()}
@@ -738,7 +792,8 @@ if(e.id)h+='<div style="display:flex;gap:6px;margin-bottom:6px;"><button onclick
 if(!e.id){}else if(U.an)h+='<div class="sp anim" role="img" aria-label="'+esc(n)+': inicio y final" style="background-image:'+u+';"></div>';
 else h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><div class="sp half" role="img" aria-label="Inicio" style="background-image:'+u+';background-position:0 0;"></div><div class="sp half" role="img" aria-label="Final" style="background-image:'+u+';background-position:100% 0;"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:12px;color:var(--text-secondary);margin-top:2px;"><span>Inicio</span><span>Final</span></div>';
 if(e.id)h+=modBox();
-if(S.nn[n])h+='<div style="margin-top:8px;font-size:13px;"><b style="font-weight:500;">Instrucción:</b> '+esc(S.nn[n])+'</div>';
+if(COMO[n]&&!e.cx)h+='<div style="margin-top:8px;font-size:14px;"><b style="font-weight:500;">Cómo hacerlo:</b> '+esc(COMO[n])+'</div>';
+if(S.nn[n])h+='<div style="margin-top:8px;font-size:13px;"><b style="font-weight:500;">Tu instrucción:</b> '+esc(S.nn[n])+'</div>';
 if(e.w){h+='<div class="sec">Historial de kilos</div>';
 if(hs.length>1){var W=330,H=60,mn=Math.min.apply(null,hs.map(function(x){return x[1]}))-1,mx=Math.max.apply(null,hs.map(function(x){return x[1]}))+1,t0=ms(hs[0][0]),t1=ms(hs[hs.length-1][0]);var X=function(t){return 10+(t-t0)/(t1-t0||1)*(W-20)},Y=function(v){return 8+(mx-v)/(mx-mn)*(H-16)};
 h+='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Evolución de kilos"><polyline points="'+hs.map(function(p){return X(ms(p[0]))+","+Y(p[1])}).join(" ")+'" fill="none" stroke="var(--ac)" stroke-width="2"/>'+hs.map(function(p){return '<circle cx="'+X(ms(p[0]))+'" cy="'+Y(p[1])+'" r="3" fill="var(--ac)"/>'}).join("")+'</svg>'}

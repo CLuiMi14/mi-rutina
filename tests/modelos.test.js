@@ -12,4 +12,9 @@ t('todo lo que la app guarda sin internet existe, y las 162 láminas están incl
   d.forEach(f => assert.ok(F.includes('modelos/' + f), f));
 });
 t('no quedan referencias a las imágenes antiguas', () => { assert.ok(!/e\.id\+"\.png/.test(html)); assert.ok(!/kine_[a-z_]+\.png/.test(sw)); });
+t('cada ejercicio de la rutina tiene su «Cómo hacerlo», y ninguno sobra', () => {
+  const como = JSON.parse(/var COMO=(\{[\s\S]*?\});/.exec(html)[1]);
+  const cat = [...html.matchAll(/[;"]([^;"|]+)\|\d+\|[^;"|]+\|\d+\|[01]\|[A-Z][\w-]+(?=[;"])/g)].map(m => m[1]);
+  assert.strictEqual(new Set(cat).size, 51); assert.deepStrictEqual(Object.keys(como).sort(), [...new Set(cat)].sort());
+});
 console.log(n + ' pruebas ok');
